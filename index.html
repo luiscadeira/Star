@@ -46,7 +46,7 @@
                     style="font-weight:700;">AGENDA</span></button>
             <button class="tab-btn" onclick="openTab('individual', this)"><span
                     style="font-size:1.3em;margin-right:6px;"></span> <span
-                    style="font-weight:700;">SERVIÇOS</span></button>
+                    style="font-weight:700;">ORÇAMENTOS</span></button>
             <button class="tab-btn" onclick="openTab('historico', this)"><span
                     style="font-size:1.3em;margin-right:6px;"></span> <span
                     style="font-weight:700;">AVISOS</span></button>
@@ -82,7 +82,11 @@
             <div class="glass-card">
                 <div class="section-title">👤 Cliente & Veículo</div>
                 <input type="text" id="clientName" placeholder="CLIENTE" oninput="gerarMensagemIndividual()">
-                <input type="text" id="carInfo" placeholder="VEICULO" oninput="buscarHistorico(this.value)">
+                <div style="display:flex; gap:10px">
+                    <input type="text" id="carInfo" placeholder="VEÍCULO" oninput="gerarMensagemIndividual()">
+                    <input type="text" id="plateInfo" placeholder="PLACA" maxlength="8"
+                        style="text-transform:uppercase" oninput="formatarPlaca(this); buscarHistorico(this.value)">
+                </div>
                 <div style="display:flex; gap:10px">
                     <input type="date" id="serviceDate" onchange="gerarMensagemIndividual()">
                     <input type="time" id="serviceTime" onchange="gerarMensagemIndividual()">
@@ -189,20 +193,6 @@
                             <span class="currency">R$</span>
                             <input type="text" id="newServicePixPrice" placeholder="Valor Pix (opcional)"
                                 class="form-input price-input" inputmode="decimal">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="input-with-icon">
-                            <span class="input-icon">⏱️</span>
-                            <select id="serviceDuration" class="form-input" data-validate="number" required>
-                                <option value="">Duração (horas)</option>
-                                <option value="2">2 horas</option>
-                                <option value="4">4 horas</option>
-                                <option value="6">6 horas</option>
-                                <option value="8">8 horas</option>
-                            </select>
-                            <div class="error-message">Por favor, selecione uma duração válida (2, 4, 6 ou 8 horas)
-                            </div>
                         </div>
                     </div>
                     <div class="form-actions">
@@ -377,12 +367,15 @@
         let currentMessageType = 'appointment';
         const quotePrices = new Map();
         const DEFAULT_SERVICES = [
-            { id: 's1', name: 'Lavagem Comercial', price: 60, pix: 60, icon: '🧼' },
-            { id: 's2', name: 'Lavagem Detalhada', price: 185, pix: 185, icon: '✨' },
-            { id: 's3', name: 'Higienização de Banco', price: 185, pix: 185, icon: '🪑' },
-            { id: 's4', name: 'Higienização Completa', price: 285, pix: 285, icon: '🧽' },
-            { id: 's5', name: 'Polimento c/ Enceramento', price: 375, pix: 375, icon: '💎' },
-            { id: 's6', name: 'Higienização + Polimento', price: 595, pix: 595, icon: '🏆' }
+            { id: 's1', name: 'Lavagem Comercial - P', price: 65, pix: 60, icon: '🧼' },
+            { id: 's2', name: 'Lavagem Comercial - M', price: 70, pix: 65, icon: '🧼' },
+            { id: 's3', name: 'Lavagem Comercial - G', price: 80, pix: 75, icon: '🧼' },
+            { id: 's4', name: 'Lavagem Detalhada', price: 219, pix: 189, icon: '✨' },
+            { id: 's5', name: 'Higienização de Banco', price: 219, pix: 189, icon: '🪑' },
+            { id: 's6', name: 'Higienização Interna', price: 329, pix: 299, icon: '🧽' },
+            { id: 's7', name: 'Polimento c/ Enceramento', price: 399, pix: 369, icon: '💎' },
+            { id: 's8', name: 'Polimento c/ Enceramento - G', price: 489, pix: 449, icon: '💎' },
+            { id: 's9', name: 'Higienização + Polimento', price: 699, pix: 639, icon: '🏆' }
         ];
 
         function setMessageType(type) {
@@ -463,6 +456,7 @@
         function gerarMensagemIndividual() {
             const nome = document.getElementById('clientName').value || "Cliente";
             const carro = document.getElementById('carInfo').value || "Veículo";
+            const placa = document.getElementById('plateInfo').value || "Sem placa";
             const dataRaw = document.getElementById('serviceDate').value;
             const hora = document.getElementById('serviceTime').value || "00:00";
             let dataF = dataRaw ? new Date(dataRaw + 'T12:00:00').toLocaleDateString('pt-BR') : "--/--/--";
@@ -493,15 +487,18 @@
             if (isQuote) {
                 const servicesText = selecionados.map(service =>
                     `✅ ${service.name} — ${fmtBRL.format(service.quotePrice)}`
-                ).join('\n\n') || 'Serviços a definir';
-                texto = `🚘 STAR STUDIO CAR\n\nOlá! ${nome}.\n\nSegue o orçamento:\n\n${servicesText}\n\nTotal: ${fmtBRL.format(total)}\n\n💳 Cartão: até 5x de ${fmtBRL.format(total / 5)}\n\n💠 No Pix: ${fmtBRL.format(totalPix)}\n\n📲 Atendimento somente com horário agendado.\n\nSerá um prazer cuidar do seu veículo!\n\nLuis – STAR STUDIO CAR 🚗✨`;
+                ).join('\n') || '⚠️ Nenhum serviço selecionado';
+                texto = `🚘 *STAR STUDIO CAR*\n\nOlá, *${nome}*! 👋\n\nSegue seu orçamento:\n\n🚗 *Veículo:* ${carro}\n🔖 *Placa:* ${placa}\n📅 *Data:* ${dataF}\n\n🛠️ *Serviços:*\n${servicesText}\n\n💰 *Valor total:* ${fmtBRL.format(total)}\n\n💳 *Cartão:* até 5x de ${fmtBRL.format(total / 5)}\n\n💠 *No Pix:* ${fmtBRL.format(totalPix)}\n\n━━━━━━━━━━━━━━━━━━\n\n📲 Atendimento somente com horário agendado.\n\nSerá um prazer cuidar do seu veículo! 🚗✨\n\n*Luis – STAR STUDIO CAR*`;
             } else {
                 const servicesText = selecionados.map(service =>
-                    `* ${service.name} (${fmtBRL.format(service.catalogPrice)})`
-                ).join('\n') || '* A definir';
-                texto = `Olá, *${nome}*! 👋\n\nConfirmamos seu agendamento na *STAR STUDIO CAR* ✅\n\n🚗 Veículo/Placa: ${carro}\n🗓️ Data: ${dataF}\n⏰ Horário: ${hora}\n\n🛠️ Serviços:\n${servicesText}\n\n💰 Valor Total: ${fmtBRL.format(total)}\n`;
-                if (danos.length > 0) texto += `\n⚠️ VISTORIA: ${danos.join(', ')}.\n`;
-                texto += `\n📍 Localização: ${MAP_LINK}\n\nLuis – STAR STUDIO CAR 🚗✨`;
+                    `✅ ${service.name} — ${fmtBRL.format(service.catalogPrice)}`
+                ).join('\n') || '⚠️ Nenhum serviço selecionado';
+                const horaFormatada = hora !== '00:00'
+                    ? hora.replace(':', 'h').replace(/h([0-9])$/, 'h0$1')
+                    : 'A confirmar';
+                texto = `Olá, *${nome}*! 👋\n\nSeu agendamento na *STAR STUDIO CAR* está confirmado! ✅\n\n🚗 *Veículo:* ${carro}\n🔖 *Placa:* ${placa}\n\n📅 *Data:* ${dataF}\n⏰ *Horário:* ${horaFormatada}\n\n🛠️ *Serviços contratados:*\n${servicesText}\n\n💰 *Valor total:* ${fmtBRL.format(total)}\n\n💳 *Cartão de crédito:* até 5x de ${fmtBRL.format(total / 5)}\n\n💠 *Pagamento via Pix:* ${fmtBRL.format(totalPix)}\n\n━━━━━━━━━━━━━━━━━━`;
+                if (danos.length > 0) texto += `\n\n⚠️ *Vistoria:* ${danos.join(', ')}.`;
+                texto += `\n\n📍 *Nossa localização:*\n${MAP_LINK}\n\nAgradecemos pela preferência! Será um prazer cuidar do seu veículo. 🚗✨\n\n*Luis – STAR STUDIO CAR*`;
             }
 
             const out = document.getElementById('outputIndividual');
@@ -511,10 +508,11 @@
         function gerarMensagemPronto() {
             const nome = document.getElementById('clientName').value || "Cliente";
             const carro = document.getElementById('carInfo').value || "Veículo";
+            const placa = document.getElementById('plateInfo').value || "Sem placa";
             const link = document.getElementById('linkFotos').value;
 
 
-            let texto = `Seu carro está pronto, *${nome}*! ✨🚗\n\nFinalizamos os serviços no seu *${carro}*!\n\n${link ? `📸 *Veja as fotos do serviço:* ${link}\n` : ''}\n💰 *${total}*\n\nO veículo já está disponível para retirada.🌟\n\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
+            let texto = `Seu carro está pronto, *${nome}*! ✨🚗\n\nFinalizamos os serviços no seu *${carro}* — placa *${placa}*!\n\n${link ? `📸 *Veja as fotos do serviço:* ${link}\n` : ''}\nO veículo já está disponível para retirada.🌟\n\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
             document.getElementById('outputIndividual').value = texto;
             showToast("Mensagem de PRONTO gerada!");
         }
@@ -532,7 +530,8 @@
         }
 
         function salvarNoHistorico() {
-            const placa = document.getElementById('carInfo').value.toUpperCase();
+            const placa = document.getElementById('plateInfo').value.toUpperCase();
+            const veiculo = document.getElementById('carInfo').value;
             const nome = document.getElementById('clientName').value;
             const total = document.getElementById('totalValue').innerText;
             const dataServico = document.getElementById('serviceDate').value;
@@ -551,6 +550,7 @@
             let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
             historico.unshift({ 
                 placa, 
+                veiculo,
                 nome, 
                 total,
                 servicos,
@@ -567,7 +567,10 @@
             if (placa.length < 3) return;
             const historico = JSON.parse(localStorage.getItem('star_history') || '[]');
             const clienteFiel = historico.find(h => h.placa.includes(placa.toUpperCase()));
-            if (clienteFiel) document.getElementById('clientName').value = clienteFiel.nome;
+            if (clienteFiel) {
+                document.getElementById('clientName').value = clienteFiel.nome;
+                if (clienteFiel.veiculo) document.getElementById('carInfo').value = clienteFiel.veiculo;
+            }
         }
 
         function formatarDataParaOrdenacao(dataStr) {
@@ -637,6 +640,7 @@
                                 <span class="history-date">${item.hora || ''}</span>
                             </div>
                             <div class="history-client">${item.nome}</div>
+                            ${item.veiculo ? `<div class="history-client">🚗 ${item.veiculo}</div>` : ''}
                             <div class="history-value">${item.total}</div>
                             ${item.servicos ? `
                                 <div class="history-services">
@@ -703,6 +707,12 @@
         }
 
         // --- AUXILIARES ---
+        function formatarPlaca(input) {
+            let placa = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+            input.value = placa.length > 3 ? `${placa.slice(0, 3)}-${placa.slice(3)}`
+                                         : placa;
+        }
+
         async function copiar(id) {
             const el = document.getElementById(id);
             const txt = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ? el.value : el.innerText;
@@ -736,6 +746,7 @@
             // Limpar campos de texto
             document.getElementById('clientName').value = "";
             document.getElementById('carInfo').value = "";
+            document.getElementById('plateInfo').value = "";
             document.getElementById('linkFotos').value = "";
             
             // Limpar data e hora (define a data para hoje e limpa o horário)
@@ -794,6 +805,7 @@
         function baixarICS() {
             const nome = document.getElementById('clientName').value || "Cliente";
             const carro = document.getElementById('carInfo').value || "Veículo";
+            const placa = document.getElementById('plateInfo').value || "Sem placa";
             const dataRaw = document.getElementById('serviceDate').value;
             const hora = document.getElementById('serviceTime').value || "09:00";
             if (!dataRaw) { showToast("Defina data"); return; }
@@ -813,7 +825,7 @@ DTSTART:${fmt(start)}
 DTEND:${fmt(end)}
 SUMMARY:STAR STUDIO CAR - ${nome}
 LOCATION:${MAP_LINK}
-DESCRIPTION:Veículo: ${carro}
+DESCRIPTION:Veículo: ${carro}\nPlaca: ${placa}
 END:VEVENT
 END:VCALENDAR`;
 
@@ -828,6 +840,12 @@ END:VCALENDAR`;
         // --- Serviços dinâmicos e configurações (localStorage) ---
         async function getServices(useCache = true) {
             try {
+                if (localStorage.getItem('star_services_catalog_version') !== '2026-12-06') {
+                    localStorage.setItem('star_services_catalog_version', '2026-12-06');
+                    localStorage.setItem('star_services', JSON.stringify(DEFAULT_SERVICES));
+                    localStorage.setItem('local_services_backup', JSON.stringify(DEFAULT_SERVICES));
+                }
+
                 // Tenta carregar do cache primeiro, se permitido
                 if (useCache) {
                     const cached = localStorage.getItem('star_services');
@@ -933,7 +951,12 @@ END:VCALENDAR`;
             if (!cfg) return;
             cfg.innerHTML = services.map(s => `
                 <div class="config-card">
-                    <div style="margin-bottom:8px"><strong>${s.name}</strong></div>
+                    <div style="margin-bottom:8px; display:flex; gap:8px">
+                        <input class="cfg-name" data-id="${s.id}" value="${s.name}" readonly
+                            style="margin-bottom:0; font-weight:700" aria-label="Nome do serviço">
+                        <input class="cfg-icon" data-id="${s.id}" value="${s.icon || ''}" readonly maxlength="4"
+                            style="width:52px; margin-bottom:0; text-align:center" aria-label="Ícone do serviço">
+                    </div>
                     <div class="cfg-row">
                         <div class="icon-box">${s.icon}</div>
                         <div class="cfg-prices">
@@ -952,6 +975,7 @@ END:VCALENDAR`;
                         </div>
                     </div>
                     <div style="margin-top:10px; display:flex; gap:8px">
+                        <button class="btn-save" onclick="editService('${s.id}')">✏️ Editar</button>
                         <button class="btn-save" onclick="saveServiceEdits('${s.id}')">💾 Salvar</button>
                         <button class="trash-btn" onclick="deleteService('${s.id}')">🗑️</button>
                     </div>
@@ -966,8 +990,16 @@ END:VCALENDAR`;
                 const services = await getServices();
                 const priceEl = document.querySelector(`.cfg-price[data-id='${id}']`);
                 const pixEl = document.querySelector(`.cfg-pix[data-id='${id}']`);
+                const nameEl = document.querySelector(`.cfg-name[data-id='${id}']`);
+                const iconEl = document.querySelector(`.cfg-icon[data-id='${id}']`);
                 const svc = services.find(s => s.id === id);
                 if (!svc) return;
+
+                const name = nameEl ? nameEl.value.trim() : '';
+                if (!name) {
+                    alert('Informe um nome para o serviço.');
+                    return;
+                }
 
                 const price = getPriceValue(priceEl);
                 if (!priceEl || price <= 0) {
@@ -979,6 +1011,8 @@ END:VCALENDAR`;
                     alert('Informe um valor Pix válido.');
                     return;
                 }
+                svc.name = name;
+                svc.icon = iconEl ? iconEl.value.trim() || '🛠️' : svc.icon;
                 svc.price = price;
                 svc.pix = pixPrice;
 
@@ -1095,7 +1129,6 @@ END:VCALENDAR`;
             const nameInput = document.getElementById('newServiceName');
             const priceInput = document.getElementById('newServicePrice');
             const pixPriceInput = document.getElementById('newServicePixPrice');
-            const durationInput = document.getElementById('serviceDuration');
             const saveButton = document.getElementById('saveButton');
             const spinner = saveButton?.querySelector('.loading-spinner');
 
@@ -1107,12 +1140,11 @@ END:VCALENDAR`;
                 return false;
             }
 
-            // Get numeric price value and duration in hours
+            // Get numeric price values
             const price = priceInput ? getPriceValue(priceInput) : 0;
             const pixPrice = pixPriceInput && pixPriceInput.value.trim()
                 ? getPriceValue(pixPriceInput)
                 : price;
-            const duration = durationInput && durationInput.value ? parseInt(durationInput.value) : 0; // Já está em horas
 
             if (pixPrice < 0) {
                 alert('Informe um valor Pix válido.');
@@ -1145,7 +1177,6 @@ END:VCALENDAR`;
                     name: nameInput.value.trim(),
                     price: price,
                     pix: pixPrice,
-                    duration: duration,
                     icon: '🔧' // Default icon
                 };
 
@@ -1217,6 +1248,23 @@ END:VCALENDAR`;
                         if (input.value.trim()) formatPrice(input);
                     });
                 });
+        }
+
+        function editService(id) {
+            const nameEl = document.querySelector(`.cfg-name[data-id='${id}']`);
+            const iconEl = document.querySelector(`.cfg-icon[data-id='${id}']`);
+            const priceEl = document.querySelector(`.cfg-price[data-id='${id}']`);
+            const pixEl = document.querySelector(`.cfg-pix[data-id='${id}']`);
+
+            [nameEl, iconEl, priceEl, pixEl].forEach(input => {
+                if (input) input.readOnly = false;
+            });
+
+            if (nameEl) {
+                nameEl.focus();
+                nameEl.select();
+            }
+            showToast('Modo de edição ativado');
         }
 
         async function deleteService(id) {

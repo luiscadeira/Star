@@ -1,1 +1,11 @@
-[]
+[
+  {"id":"s1","name":"Lavagem Comercial - P","price":65,"pix":60,"icon":"🧼"},
+  {"id":"s2","name":"Lavagem Comercial - M","price":70,"pix":65,"icon":"🧼"},
+  {"id":"s3","name":"Lavagem Comercial - G","price":80,"pix":75,"icon":"🧼"},
+  {"id":"s4","name":"Lavagem Detalhada","price":219,"pix":189,"icon":"✨"},
+  {"id":"s5","name":"Higienização de Banco","price":219,"pix":189,"icon":"🪑"},
+  {"id":"s6","name":"Higienização Interna","price":329,"pix":299,"icon":"🧽"},
+  {"id":"s7","name":"Polimento c/ Enceramento","price":399,"pix":369,"icon":"💎"},
+  {"id":"s8","name":"Polimento c/ Enceramento - G","price":489,"pix":449,"icon":"💎"},
+  {"id":"s9","name":"Higienização + Polimento","price":699,"pix":639,"icon":"🏆"}
+]
