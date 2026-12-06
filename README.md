@@ -2,6 +2,28 @@
 
 Aplicação web para gerenciar a agenda, orçamentos, serviços e histórico da STAR STUDIO CAR.
 
+## Demonstração
+
+**Acesse o sistema publicado:** [https://luiscadeira.github.io/Star/](https://luiscadeira.github.io/Star/)
+
+## Imagens do sistema
+
+### Agenda
+
+![Agenda semanal](agenda.jpg)
+
+### Orçamentos e agendamentos
+
+![Cadastro de orçamentos e agendamentos](adicionar-serviços.jpg)
+
+### Histórico
+
+![Histórico de serviços](historico.jpg)
+
+### Configuração de serviços
+
+![Gerenciamento de serviços](serviços.jpg)
+
 ## Funcionalidades
 
 ### Agenda
