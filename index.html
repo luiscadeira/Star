@@ -94,6 +94,7 @@
                 <div class="services-grid" id="servicesGrid">
                     <!-- Serviços serão renderizados dinamicamente a partir do armazenamento -->
                 </div>
+                <div id="quotePrices" class="quote-price-list"></div>
             </div>
 
             <div class="glass-card">
@@ -119,6 +120,12 @@
                 </div>
                 <div class="msg-block">
                     <textarea id="outputIndividual" readonly></textarea>
+                </div>
+                <div class="message-type-actions">
+                    <button class="btn btn-copy message-type-btn active" id="appointmentMessageButton"
+                        onclick="setMessageType('appointment')">📅 Agendamento</button>
+                    <button class="btn btn-copy message-type-btn" id="quoteMessageButton"
+                        onclick="setMessageType('quote')">💰 Orçamento</button>
                 </div>
                 <div style="display:flex; gap:10px; margin-top:10px;">
                     <button class="btn btn-copy" onclick="baixarICS()">📅 ICS</button>
@@ -359,6 +366,63 @@
         }
 
         // --- Veículo ---
+        let currentMessageType = 'appointment';
+        const quotePrices = new Map();
+
+        function setMessageType(type) {
+            currentMessageType = type;
+            document.getElementById('appointmentMessageButton').classList.toggle('active', type === 'appointment');
+            document.getElementById('quoteMessageButton').classList.toggle('active', type === 'quote');
+            gerarMensagemIndividual();
+        }
+
+        function onServiceSelectionChange() {
+            renderQuotePriceEditors();
+            gerarMensagemIndividual();
+        }
+
+        function renderQuotePriceEditors() {
+            const container = document.getElementById('quotePrices');
+            if (!container) return;
+
+            container.replaceChildren();
+            const selected = Array.from(document.querySelectorAll('.svc:checked'));
+            if (selected.length === 0) return;
+
+            const title = document.createElement('div');
+            title.className = 'section-title';
+            title.textContent = '💰 Valores para orçamento (editáveis)';
+            container.appendChild(title);
+
+            selected.forEach(service => {
+                const id = service.dataset.serviceId;
+                const catalogPrice = Number(service.dataset.price) || 0;
+                if (!quotePrices.has(id)) quotePrices.set(id, catalogPrice);
+
+                const row = document.createElement('label');
+                row.className = 'quote-price-row';
+
+                const name = document.createElement('span');
+                name.textContent = service.value;
+
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = '0';
+                input.step = '0.01';
+                input.inputMode = 'decimal';
+                input.setAttribute('aria-label', `Preço de orçamento: ${service.value}`);
+                input.value = quotePrices.get(id).toFixed(2);
+                input.addEventListener('input', () => {
+                    const price = Number(input.value);
+                    quotePrices.set(id, Number.isFinite(price) && price >= 0 ? price : 0);
+                    if (currentMessageType === 'quote') gerarMensagemIndividual();
+                });
+
+                row.append(name, input);
+                container.appendChild(row);
+            });
+        }
+
         function gerarMensagemIndividual() {
             const nome = document.getElementById('clientName').value || "Cliente";
             const carro = document.getElementById('carInfo').value || "Veículo";
@@ -366,24 +430,35 @@
             const hora = document.getElementById('serviceTime').value || "00:00";
             let dataF = dataRaw ? new Date(dataRaw + 'T12:00:00').toLocaleDateString('pt-BR') : "--/--/--";
 
-            let total = 0;
-            const selecionados = Array.from(document.querySelectorAll('.svc:checked')).map(c => {
-                // Usa getPriceValue para garantir consistência na formatação
-                const price = getPriceValue({ value: c.dataset.price });
-                total += price;
-                return `• ${c.value} (${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)})`;
+            const selecionados = Array.from(document.querySelectorAll('.svc:checked')).map(service => {
+                const catalogPrice = Number(service.dataset.price) || 0;
+                const quotePrice = quotePrices.has(service.dataset.serviceId)
+                    ? quotePrices.get(service.dataset.serviceId)
+                    : catalogPrice;
+                return { name: service.value, catalogPrice, quotePrice };
             });
+            const isQuote = currentMessageType === 'quote';
+            const total = selecionados.reduce((sum, service) => {
+                return sum + (isQuote ? service.quotePrice : service.catalogPrice);
+            }, 0);
 
             const danos = Array.from(document.querySelectorAll('.insp:checked')).map(c => c.value);
-            // Atualiza o valor total formatado
-            document.getElementById('totalValue').innerText = new Intl.NumberFormat('pt-BR', {
-                style: 'currency',
-                currency: 'BRL'
-            }).format(total);
+            document.getElementById('totalValue').innerText = fmtBRL.format(total);
 
-            let texto = `Olá, *${nome}*! 👋\n\nConfirmamos seu agendamento na *STAR STUDIO CAR* ✅\n\n🚗 *Veículo/Placa:* ${carro}\n🗓 *Data:* ${dataF}\n⏰ *Horário:* ${hora}\n\n🛠 *Serviços:*\n${selecionados.join('\n') || '• A definir'}\n\n💰 *Valor Total:* ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(total)}\n`;
-            if (danos.length > 0) texto += `\n⚠️ *VISTORIA:* ${danos.join(', ')}.\n`;
-            texto += `\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
+            let texto;
+            if (isQuote) {
+                const servicesText = selecionados.map(service =>
+                    `✅ ${service.name} — ${fmtBRL.format(service.quotePrice)}`
+                ).join('\n\n') || 'Serviços a definir';
+                texto = `🚘 STAR STUDIO CAR\n\nOlá! ${nome}.\n\nSegue o orçamento:\n\n${servicesText}\n\nTotal: ${fmtBRL.format(total)}\n\n💳 Cartão: até 5x de ${fmtBRL.format(total / 5)}\n\n💠 No Pix: ${fmtBRL.format(total)}\n\n📲 Atendimento somente com horário agendado.\n\nSerá um prazer cuidar do seu veículo!\n\nLuis – STAR STUDIO CAR 🚗✨`;
+            } else {
+                const servicesText = selecionados.map(service =>
+                    `* ${service.name} (${fmtBRL.format(service.catalogPrice)})`
+                ).join('\n') || '* A definir';
+                texto = `Olá, *${nome}*! 👋\n\nConfirmamos seu agendamento na *STAR STUDIO CAR* ✅\n\n🚗 Veículo/Placa: ${carro}\n🗓️ Data: ${dataF}\n⏰ Horário: ${hora}\n\n🛠️ Serviços:\n${servicesText}\n\n💰 Valor Total: ${fmtBRL.format(total)}\n`;
+                if (danos.length > 0) texto += `\n⚠️ VISTORIA: ${danos.join(', ')}.\n`;
+                texto += `\n📍 Localização: ${MAP_LINK}\n\nLuis – STAR STUDIO CAR 🚗✨`;
+            }
 
             const out = document.getElementById('outputIndividual');
             if (out) out.value = texto;
@@ -604,7 +679,7 @@
 
         function copiarIndividual() {
             copiar('outputIndividual');
-            salvarNoHistorico();
+            if (currentMessageType === 'appointment') salvarNoHistorico();
         }
 
         function showToast(msg) {
@@ -629,6 +704,11 @@
             document.querySelectorAll('.insp, .svc').forEach(checkbox => {
                 checkbox.checked = false;
             });
+            quotePrices.clear();
+            renderQuotePriceEditors();
+            currentMessageType = 'appointment';
+            document.getElementById('appointmentMessageButton').classList.add('active');
+            document.getElementById('quoteMessageButton').classList.remove('active');
             
             // Remover seleção visual dos botões de serviço
             document.querySelectorAll('.service-btn').forEach(btn => {
@@ -651,7 +731,7 @@
         function enviarWhatsApp() {
             const tab = document.querySelector('.tab-btn.active').innerText;
             let id = tab.includes("AGENDA") ? 'outputSemanal' : 'outputIndividual';
-            if (tab.includes("NOVO")) salvarNoHistorico();
+            if (id === 'outputIndividual' && currentMessageType === 'appointment') salvarNoHistorico();
 
             const el = document.getElementById(id);
             const txt = encodeURIComponent(el ? el.value : "");
@@ -801,7 +881,7 @@ END:VCALENDAR`;
             if (!container) return;
             container.innerHTML = services.map(s => `
                 <label class="service-item">
-                    <input type="checkbox" class="svc" data-price="${s.price}" value="${s.name}" onchange="gerarMensagemIndividual()">
+                    <input type="checkbox" class="svc" data-service-id="${s.id}" data-price="${s.price}" value="${s.name}" onchange="onServiceSelectionChange()">
                     <div class="svc-icon">${s.icon}</div>
                     <div class="svc-info">
                         <span class="svc-title">${s.name}</span>
