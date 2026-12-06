@@ -1,4 +1,4 @@
-const CACHE_NAME = 'star-studio-v5';
+const CACHE_NAME = 'star-studio-v6';
 const BASE_PATH = '/Star';
 const ASSETS = [
     `${BASE_PATH}/`,

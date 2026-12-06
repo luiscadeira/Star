@@ -28,38 +28,25 @@
     <div class="grid"></div>
 
     <header>
-        <!-- Logo do site -->
-
-        <img src="logo.png" alt="Logo STAR STUDIO CAR" loading="lazy" decoding="async" width="300" height="100">
-
-
+        <img src="logo.png" alt="Logo STAR STUDIO CAR" decoding="async" fetchpriority="high" width="300" height="100">
         <span class="badge">ESTÉTICA AUTOMOTIVA</span>
     </header>
 
     <div class="container">
 
-
         <nav class="nav-tabs">
             <div class="tab-highlight"></div>
-            <button class="tab-btn active" onclick="openTab('semanal', this)"><span
-                    style="font-size:1.3em;margin-right:6px;"></span> <span
-                    style="font-weight:700;">AGENDA</span></button>
-            <button class="tab-btn" onclick="openTab('individual', this)"><span
-                    style="font-size:1.3em;margin-right:6px;"></span> <span
-                    style="font-weight:700;">ORÇAMENTOS</span></button>
-            <button class="tab-btn" onclick="openTab('historico', this)"><span
-                    style="font-size:1.3em;margin-right:6px;"></span> <span
-                    style="font-weight:700;">AVISOS</span></button>
-            <button class="tab-btn" onclick="openTab('config', this)"><span
-                    style="font-size:1.3em;margin-right:6px;"></span> <span
-                    style="font-weight:700;">CONFIG</span></button>
+            <button class="tab-btn active" onclick="openTab('semanal', this)"><span style="font-weight:700;">AGENDA</span></button>
+            <button class="tab-btn" onclick="openTab('individual', this)"><span style="font-weight:700;">ORÇAMENTOS</span></button>
+            <button class="tab-btn" onclick="openTab('historico', this)"><span style="font-weight:700;">AVISOS</span></button>
+            <button class="tab-btn" onclick="openTab('config', this)"><span style="font-weight:700;">CONFIG</span></button>
         </nav>
 
         <!-- ABA 1: AGENDA -->
         <div id="semanal" class="tab-content active">
             <div class="glass-card">
                 <div class="section-title">📅 Período da Semana</div>
-                <input type="date" id="mondayDate" onchange="atualizarSemana()">
+                <input type="date" id="mondayDate" onchange="salvarAgendaManual()">
                 <div id="dayGrid"></div>
                 <button class="btn"
                     style="background:#ff4757; color:white; margin-top:10px; font-size:0.7rem; padding:8px; width:100%"
@@ -69,19 +56,20 @@
                 <div class="msg-block">
                     <textarea id="outputSemanal" readonly></textarea>
                 </div>
-                <div style="display:flex; gap:10px; margin-top:10px;">
+                <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
                     <button class="btn btn-copy" onclick="copiar('outputSemanal')">📋 Copiar Lista</button>
-                    <button class="btn" style="background:var(--accent); color:white" onclick="copiarStatusSemanal()">📅
-                        Status</button>
+                    <button class="btn" style="background:#25D366; color:white" onclick="enviarWhatsApp()">📲 WhatsApp</button>
+                    <button class="btn" style="background:var(--accent); color:white" onclick="copiarStatusSemanal()">📅 Status</button>
                 </div>
             </div>
         </div>
 
-        <!-- ABA 2: Veículo -->
+        <!-- ABA 2: ORÇAMENTOS / AGENDAMENTOS -->
         <div id="individual" class="tab-content">
             <div class="glass-card">
                 <div class="section-title">👤 Cliente & Veículo</div>
                 <input type="text" id="clientName" placeholder="CLIENTE" oninput="gerarMensagemIndividual()">
+                <input type="tel" id="clientPhone" placeholder="WHATSAPP DO CLIENTE (Opcional - com DDD)" inputmode="tel">
                 <div style="display:flex; gap:10px">
                     <input type="text" id="carInfo" placeholder="VEÍCULO" oninput="gerarMensagemIndividual()">
                     <input type="text" id="plateInfo" placeholder="PLACA" maxlength="8"
@@ -95,10 +83,8 @@
 
             <div class="glass-card">
                 <div class="section-title">🛠 Serviços</div>
-                <div class="services-grid" id="servicesGrid">
-                    <!-- Serviços serão renderizados dinamicamente a partir do armazenamento -->
-                </div>
-                <div id="quotePrices" class="quote-price-list"></div>
+                <div class="services-grid" id="servicesGrid"></div>
+                <div id="quotePrices" class="quote-price-list" style="display:none;"></div>
             </div>
 
             <div class="glass-card">
@@ -113,13 +99,13 @@
                     <label class="inspect-item"><input type="checkbox" class="insp" value="Vidro trincado"
                             onchange="gerarMensagemIndividual()"> 🪟 Vidro</label>
                 </div>
-                <input type="text" id="linkFotos" placeholder="Link das Fotos (Opcional)"
+                <input type="text" id="linkFotos" placeholder="Link das Fotos (Opcional - usado na msg de Pronto)"
                     oninput="gerarMensagemIndividual()">
             </div>
 
             <div class="glass-card">
                 <div id="totalDisplay" class="total-display">
-                    <span class="total-label">Total</span>
+                    <span class="total-label">Total do agendamento</span>
                     <span class="total-value" id="totalValue">R$ 0,00</span>
                 </div>
                 <div class="msg-block">
@@ -130,19 +116,20 @@
                         onclick="setMessageType('appointment')">📅 Agendamento</button>
                     <button class="btn btn-copy message-type-btn" id="quoteMessageButton"
                         onclick="setMessageType('quote')">💰 Orçamento</button>
+                    <button class="btn btn-copy message-type-btn" id="readyMessageButton"
+                        onclick="setMessageType('ready')">✨ Carro Pronto</button>
                 </div>
-                <div style="display:flex; gap:10px; margin-top:10px;">
+                <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
                     <button class="btn btn-copy" onclick="baixarICS()">📅 ICS</button>
                     <button class="btn btn-copy" onclick="abrirGoogleCalendar()">🗓️ Google Agenda</button>
                     <button class="btn btn-copy" onclick="copiarIndividual()">📋 Copiar</button>
                     <button class="btn" style="background:#25D366;color:white" onclick="enviarWhatsApp()">📲 WhatsApp</button>
-                    <button class="btn" style="background:var(--accent); color:white" onclick="limparCampos()">🔄
-                        Limpar</button>
+                    <button class="btn" style="background:var(--accent); color:white" onclick="limparCampos()">🔄 Limpar</button>
                 </div>
             </div>
         </div>
 
-        <!-- ABA 3: AVISOS -->
+        <!-- ABA 3: AVISOS / HISTÓRICO -->
         <div id="historico" class="tab-content">
             <div class="glass-card">
                 <div class="section-title"
@@ -165,17 +152,27 @@
                     style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;letter-spacing:1px;">
                     <span style="font-size:1.3em;">&#x2699;</span> CONFIGURAÇÕES & SERVIÇOS
                 </div>
-                <p style="color:var(--text-sub); font-size:0.95rem;margin-bottom:18px;">Gerencie os serviços, valores
-                    normal e Pix, e ícones. Tudo salvo localmente.</p>
-                <div style="display:flex; gap:10px; margin-top:8px;">
+                <p style="color:var(--text-sub); font-size:0.95rem;margin-bottom:14px;">Gerencie os serviços, valores normal e Pix, e faça backup dos dados salvos no navegador.</p>
+
+                <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
                     <button class="btn btn-reload"
                         style="background:linear-gradient(90deg,#333,#444);color:white;border-radius:12px;font-weight:700;"
-                        onclick="renderConfigServices()">&#x1F504; Recarregar</button>
+                        onclick="renderConfigServices()">🔄 Recarregar</button>
                     <button class="btn"
                         style="background:linear-gradient(90deg,#7c2d12,#c2410c);color:white;border-radius:12px;font-weight:700;"
                         onclick="restaurarServicosPadrao()">↩️ Restaurar padrão</button>
+                    <button class="btn"
+                        style="background:linear-gradient(90deg,#0f766e,#0d9488);color:white;border-radius:12px;font-weight:700;"
+                        onclick="exportarBackup()">💾 Exportar Backup</button>
+                    <button class="btn"
+                        style="background:linear-gradient(90deg,#1d4ed8,#2563eb);color:white;border-radius:12px;font-weight:700;"
+                        onclick="document.getElementById('backupFileInput').click()">📂 Importar Backup</button>
+                    <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none"
+                        onchange="importarBackup(event)">
                 </div>
+
                 <div id="configServices" style="margin-top:18px"></div>
+
                 <form id="serviceForm" class="add-service-form">
                     <div class="form-group">
                         <div class="input-with-icon">
@@ -215,32 +212,59 @@
         </div>
     </div>
 
-    <div class="fixed-action" id="whatsappAction" style="display:none;">
-        <button class="btn btn-whatsapp" onclick="enviarWhatsApp()">📲 ENVIAR PARA WHATSAPP</button>
-    </div>
-
     <script>
         const MAP_LINK = "https://maps.app.goo.gl/KPY28spUTp2C3Xp58";
         const dias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
         const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+        const CATALOG_VERSION = '2026-12-06';
+
         const backgrounds = {
             semanal: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=1920&q=70&fm=webp",
             individual: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1920&q=70&fm=webp",
             historico: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1920&q=70&fm=webp",
             config: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1920&q=70&fm=webp"
         };
+
+        const DEFAULT_SERVICES = [
+            { id: 's1', name: 'Lavagem Comercial - P', price: 65, pix: 60, icon: '🧼' },
+            { id: 's2', name: 'Lavagem Comercial - M', price: 70, pix: 65, icon: '🧼' },
+            { id: 's3', name: 'Lavagem Comercial - G', price: 80, pix: 75, icon: '🧼' },
+            { id: 's4', name: 'Lavagem Detalhada', price: 219, pix: 189, icon: '✨' },
+            { id: 's5', name: 'Higienização de Banco', price: 219, pix: 189, icon: '🪑' },
+            { id: 's6', name: 'Higienização Interna', price: 329, pix: 299, icon: '🧽' },
+            { id: 's7', name: 'Polimento c/ Enceramento', price: 399, pix: 369, icon: '💎' },
+            { id: 's8', name: 'Polimento c/ Enceramento - G', price: 489, pix: 449, icon: '💎' },
+            { id: 's9', name: 'Higienização + Polimento', price: 699, pix: 639, icon: '🏆' }
+        ];
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function gerarIdUnico(prefix = 'id') {
+            if (window.crypto && typeof crypto.randomUUID === 'function') {
+                return `${prefix}_${crypto.randomUUID()}`;
+            }
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
         function setBackground(id) {
             const el = document.querySelector('.bg');
             if (el) el.style.backgroundImage = `url(${backgrounds[id]})`;
         }
+
         function updateHighlight(btn) {
             const nav = document.querySelector('.nav-tabs');
             const hl = document.querySelector('.tab-highlight');
             if (!nav || !hl || !btn) return;
             const r = btn.getBoundingClientRect();
             const nv = nav.getBoundingClientRect();
-            const left = r.left - nv.left;
-            hl.style.transform = `translateX(${left}px)`;
+            hl.style.transform = `translateX(${r.left - nv.left}px)`;
             hl.style.width = `${r.width}px`;
         }
 
@@ -253,18 +277,15 @@
             }
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('fade-in'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            document.getElementById(id).classList.add('fade-in');
+            document.getElementById(id).classList.add('active', 'fade-in');
             if (btn) btn.classList.add('active');
             if (id === 'historico') carregarAbaHistorico();
             if (id === 'config') renderConfigServices();
             setBackground(id);
             if (btn) updateHighlight(btn);
-            // Mostrar botão WhatsApp só na aba NOVO SERVIÇO
-            document.getElementById('whatsappAction').style.display = (id === 'individual') ? 'block' : 'none';
         }
 
-        // --- INICIALIZAÇÃO E PERSISTÊNCIA DA AGENDA ---
+        // --- AGENDA SEMANAL ---
         function initAgenda() {
             const grid = document.getElementById('dayGrid');
             if (grid) {
@@ -280,23 +301,14 @@
             }
             carregarAgendaSalva();
 
-            // Set default date to today for service
             const today = new Date().toISOString().split('T')[0];
-            if (document.getElementById('serviceDate')) document.getElementById('serviceDate').value = today;
+            const serviceDateEl = document.getElementById('serviceDate');
+            if (serviceDateEl && !serviceDateEl.value) serviceDateEl.value = today;
+
             setBackground('semanal');
-            const activeBtn = document.querySelector('.tab-btn.active');
-            updateHighlight(activeBtn);
+            updateHighlight(document.querySelector('.tab-btn.active'));
             window.addEventListener('resize', () => updateHighlight(document.querySelector('.tab-btn.active')));
         }
-
-        const styleAnim = document.createElement('style');
-        styleAnim.innerHTML = `
-        @keyframes logoPulse {
-          0% { filter: drop-shadow(0 0 20px rgba(245, 158, 11, .6)); }
-          50% { filter: drop-shadow(0 0 40px rgba(245, 158, 11, .8)); }
-          100% { filter: drop-shadow(0 0 20px rgba(245, 158, 11, .6)); }
-        }`;
-        document.head.appendChild(styleAnim);
 
         function salvarAgendaManual() {
             const dadosAgenda = [];
@@ -311,22 +323,25 @@
 
         function carregarAgendaSalva() {
             const dataSalva = localStorage.getItem('star_agenda_data');
-            const statusSalvo = JSON.parse(localStorage.getItem('star_agenda_status'));
+            let statusSalvo = null;
+            try {
+                statusSalvo = JSON.parse(localStorage.getItem('star_agenda_status') || 'null');
+            } catch {
+                statusSalvo = null;
+            }
 
-            if (dataSalva) {
-                const dateEl = document.getElementById('mondayDate');
-                if (dateEl) dateEl.value = dataSalva;
+            const dateEl = document.getElementById('mondayDate');
+            if (dataSalva && dateEl) {
+                dateEl.value = dataSalva;
             } else {
                 setProximaSegunda();
             }
 
-            if (statusSalvo) {
+            if (Array.isArray(statusSalvo)) {
                 statusSalvo.forEach((status, i) => {
                     const el = document.getElementById(`status-${i}`);
                     if (el) el.value = status;
                 });
-            } else {
-                // Default reset if no saved status but we might have reset logic
             }
             atualizarSemana();
         }
@@ -344,7 +359,7 @@
         function setProximaSegunda() {
             const d = new Date();
             const day = d.getDay();
-            const diff = d.getDate() - day + (day == 0 ? -6 : 1); // adjust when day is sunday
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
             const monday = new Date(d.setDate(diff));
             const dateEl = document.getElementById('mondayDate');
             if (dateEl) dateEl.value = monday.toISOString().split('T')[0];
@@ -354,11 +369,11 @@
             const dateEl = document.getElementById('mondayDate');
             if (!dateEl || !dateEl.value) return;
 
-            const dataInput = dateEl.value;
-            let base = new Date(dataInput + 'T12:00:00');
+            const base = new Date(dateEl.value + 'T12:00:00');
             let textoSemana = "";
             dias.forEach((dia, i) => {
-                const d = new Date(base); d.setDate(base.getDate() + i);
+                const d = new Date(base);
+                d.setDate(base.getDate() + i);
                 const dataF = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
                 const labelData = document.getElementById(`date-${i}`);
                 if (labelData) labelData.innerText = dataF;
@@ -370,25 +385,16 @@
             if (out) out.value = `📢 *AGENDA DA SEMANA*\n\nOlá! 👋 Horários disponíveis:\n\n${textoSemana}\n*STAR STUDIO CAR* 🚗✨`;
         }
 
-        // --- Veículo ---
+        // --- ORÇAMENTO / AGENDAMENTO / CARRO PRONTO ---
         let currentMessageType = 'appointment';
         const quotePrices = new Map();
-        const DEFAULT_SERVICES = [
-            { id: 's1', name: 'Lavagem Comercial - P', price: 65, pix: 60, icon: '🧼' },
-            { id: 's2', name: 'Lavagem Comercial - M', price: 70, pix: 65, icon: '🧼' },
-            { id: 's3', name: 'Lavagem Comercial - G', price: 80, pix: 75, icon: '🧼' },
-            { id: 's4', name: 'Lavagem Detalhada', price: 219, pix: 189, icon: '✨' },
-            { id: 's5', name: 'Higienização de Banco', price: 219, pix: 189, icon: '🪑' },
-            { id: 's6', name: 'Higienização Interna', price: 329, pix: 299, icon: '🧽' },
-            { id: 's7', name: 'Polimento c/ Enceramento', price: 399, pix: 369, icon: '💎' },
-            { id: 's8', name: 'Polimento c/ Enceramento - G', price: 489, pix: 449, icon: '💎' },
-            { id: 's9', name: 'Higienização + Polimento', price: 699, pix: 639, icon: '🏆' }
-        ];
 
         function setMessageType(type) {
             currentMessageType = type;
             document.getElementById('appointmentMessageButton').classList.toggle('active', type === 'appointment');
             document.getElementById('quoteMessageButton').classList.toggle('active', type === 'quote');
+            document.getElementById('readyMessageButton').classList.toggle('active', type === 'ready');
+            renderQuotePriceEditors();
             gerarMensagemIndividual();
         }
 
@@ -403,8 +409,13 @@
 
             container.replaceChildren();
             const selected = Array.from(document.querySelectorAll('.svc:checked'));
-            if (selected.length === 0) return;
 
+            if (currentMessageType !== 'quote' || selected.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = '';
             const title = document.createElement('div');
             title.className = 'section-title';
             title.textContent = '💰 Valores do orçamento (editáveis)';
@@ -449,7 +460,7 @@
                         const price = Number(input.value);
                         const values = quotePrices.get(id);
                         values[field.property] = Number.isFinite(price) && price >= 0 ? price : 0;
-                        if (currentMessageType === 'quote') gerarMensagemIndividual();
+                        gerarMensagemIndividual();
                     });
                     fieldLabel.appendChild(input);
                     fields.appendChild(fieldLabel);
@@ -461,45 +472,51 @@
         }
 
         function gerarMensagemIndividual() {
-            const nome = document.getElementById('clientName').value || "Cliente";
-            const carro = document.getElementById('carInfo').value || "Veículo";
-            const placa = document.getElementById('plateInfo').value || "Sem placa";
+            const nome = document.getElementById('clientName').value.trim() || "Cliente";
+            const carro = document.getElementById('carInfo').value.trim() || "Veículo";
+            const placa = document.getElementById('plateInfo').value.trim() || "Sem placa";
             const dataRaw = document.getElementById('serviceDate').value;
             const hora = document.getElementById('serviceTime').value || "00:00";
-            let dataF = dataRaw ? new Date(dataRaw + 'T12:00:00').toLocaleDateString('pt-BR') : "--/--/--";
+            const link = document.getElementById('linkFotos').value.trim();
+            const dataF = dataRaw ? new Date(dataRaw + 'T12:00:00').toLocaleDateString('pt-BR') : "--/--/--";
 
             const selecionados = Array.from(document.querySelectorAll('.svc:checked')).map(service => {
                 const catalogPrice = Number(service.dataset.price) || 0;
-                const catalogPixPrice = Number(service.dataset.pixPrice);
+                const parsedPix = Number(service.dataset.pixPrice);
+                const catalogPixPrice = Number.isFinite(parsedPix) ? parsedPix : catalogPrice;
                 const prices = quotePrices.get(service.dataset.serviceId);
                 return {
                     name: service.value,
                     catalogPrice,
+                    catalogPixPrice,
                     quotePrice: prices ? prices.price : catalogPrice,
-                    quotePixPrice: prices
-                        ? prices.pixPrice
-                        : (Number.isFinite(catalogPixPrice) ? catalogPixPrice : catalogPrice)
+                    quotePixPrice: prices ? prices.pixPrice : catalogPixPrice
                 };
             });
-            const isQuote = currentMessageType === 'quote';
-            const total = selecionados.reduce((sum, service) => {
-                return sum + (isQuote ? service.quotePrice : service.catalogPrice);
-            }, 0);
-            const totalPix = selecionados.reduce((sum, service) => sum + service.quotePixPrice, 0);
 
+            const isQuote = currentMessageType === 'quote';
+            const isReady = currentMessageType === 'ready';
+
+            const total = selecionados.reduce((sum, s) => sum + (isQuote ? s.quotePrice : s.catalogPrice), 0);
+            const totalPix = selecionados.reduce((sum, s) => sum + (isQuote ? s.quotePixPrice : s.catalogPixPrice), 0);
             const danos = Array.from(document.querySelectorAll('.insp:checked')).map(c => c.value);
+
             document.getElementById('totalValue').innerText = fmtBRL.format(total);
-            document.querySelector('.total-label').innerText = isQuote ? 'Total do orçamento' : 'Total do agendamento';
+            document.querySelector('.total-label').innerText = isQuote
+                ? 'Total do orçamento'
+                : (isReady ? 'Total dos serviços' : 'Total do agendamento');
 
             let texto;
-            if (isQuote) {
-                const servicesText = selecionados.map(service =>
-                    `✅ ${service.name} — ${fmtBRL.format(service.quotePrice)}`
+            if (isReady) {
+                texto = `Seu carro está pronto, *${nome}*! ✨🚗\n\nFinalizamos os serviços no seu *${carro}* — placa *${placa}*!\n\n${link ? `📸 *Veja as fotos do serviço:* ${link}\n\n` : ''}O veículo já está disponível para retirada. 🌟\n\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
+            } else if (isQuote) {
+                const servicesText = selecionados.map(s =>
+                    `✅ ${s.name} — ${fmtBRL.format(s.quotePrice)}`
                 ).join('\n') || '⚠️ Nenhum serviço selecionado';
                 texto = `🚘 *STAR STUDIO CAR*\n\nOlá, *${nome}*! 👋\n\nSegue seu orçamento:\n\n🚗 *Veículo:* ${carro}\n🔖 *Placa:* ${placa}\n📅 *Data:* ${dataF}\n\n🛠️ *Serviços:*\n${servicesText}\n\n💰 *Valor total:* ${fmtBRL.format(total)}\n\n💳 *Cartão:* até 5x de ${fmtBRL.format(total / 5)}\n\n💠 *No Pix:* ${fmtBRL.format(totalPix)}\n\n━━━━━━━━━━━━━━━━━━\n\n📲 Atendimento somente com horário agendado.\n\nSerá um prazer cuidar do seu veículo! 🚗✨\n\n*Luis – STAR STUDIO CAR*`;
             } else {
-                const servicesText = selecionados.map(service =>
-                    `✅ ${service.name} — ${fmtBRL.format(service.catalogPrice)}`
+                const servicesText = selecionados.map(s =>
+                    `✅ ${s.name} — ${fmtBRL.format(s.catalogPrice)}`
                 ).join('\n') || '⚠️ Nenhum serviço selecionado';
                 const horaFormatada = hora !== '00:00'
                     ? hora.replace(':', 'h').replace(/h([0-9])$/, 'h0$1')
@@ -513,207 +530,196 @@
             if (out) out.value = texto;
         }
 
-        function gerarMensagemPronto() {
-            const nome = document.getElementById('clientName').value || "Cliente";
-            const carro = document.getElementById('carInfo').value || "Veículo";
-            const placa = document.getElementById('plateInfo').value || "Sem placa";
-            const link = document.getElementById('linkFotos').value;
-
-
-            let texto = `Seu carro está pronto, *${nome}*! ✨🚗\n\nFinalizamos os serviços no seu *${carro}* — placa *${placa}*!\n\n${link ? `📸 *Veja as fotos do serviço:* ${link}\n` : ''}\nO veículo já está disponível para retirada.🌟\n\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
-            document.getElementById('outputIndividual').value = texto;
-            showToast("Mensagem de PRONTO gerada!");
+        // --- SISTEMA DE HISTÓRICO (BASEADO EM ID ÚNICO) ---
+        function getSelectedServices() {
+            return Array.from(document.querySelectorAll('.svc:checked')).map(checkbox => ({
+                nome: checkbox.value,
+                preco: parseFloat(checkbox.dataset.price) || 0
+            }));
         }
 
-        // --- SISTEMA DE HISTÓRICO ---
-        function getSelectedServices() {
-            const services = [];
-            document.querySelectorAll('.svc:checked').forEach(checkbox => {
-                services.push({
-                    nome: checkbox.value,
-                    preco: parseFloat(checkbox.dataset.price) || 0
-                });
+        function getHistory() {
+            let historico = [];
+            try {
+                historico = JSON.parse(localStorage.getItem('star_history') || '[]');
+                if (!Array.isArray(historico)) historico = [];
+            } catch {
+                historico = [];
+            }
+            let migrated = false;
+            historico = historico.map(item => {
+                if (!item.id) {
+                    migrated = true;
+                    return { ...item, id: gerarIdUnico('hist') };
+                }
+                return item;
             });
-            return services;
+            if (migrated) {
+                localStorage.setItem('star_history', JSON.stringify(historico));
+            }
+            return historico;
+        }
+
+        function saveHistory(arr) {
+            localStorage.setItem('star_history', JSON.stringify(arr.slice(0, 50)));
         }
 
         function salvarNoHistorico() {
-            const placa = document.getElementById('plateInfo').value.toUpperCase();
-            const veiculo = document.getElementById('carInfo').value;
-            const nome = document.getElementById('clientName').value;
+            const placa = document.getElementById('plateInfo').value.trim().toUpperCase();
+            const veiculo = document.getElementById('carInfo').value.trim();
+            const nome = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
             const total = document.getElementById('totalValue').innerText;
             const dataServico = document.getElementById('serviceDate').value;
             const horaServico = document.getElementById('serviceTime').value;
             const servicos = getSelectedServices();
-            
+
             if (!placa || !nome) return;
-            
-            // Formatar a data para o padrão brasileiro (DD/MM/AAAA)
+
             let dataFormatada = '';
             if (dataServico) {
                 const [ano, mes, dia] = dataServico.split('-');
                 dataFormatada = `${dia}/${mes}/${ano}`;
             }
-            
-            let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
-            historico.unshift({ 
-                placa, 
+
+            const historico = getHistory();
+            historico.unshift({
+                id: gerarIdUnico('hist'),
+                placa,
                 veiculo,
-                nome, 
+                nome,
+                phone,
                 total,
                 servicos,
                 data: dataFormatada,
                 hora: horaServico,
                 status: 'agendado',
-                timestamp: new Date().getTime()
+                timestamp: Date.now()
             });
-            
-            localStorage.setItem('star_history', JSON.stringify(historico.slice(0, 50)));
+
+            saveHistory(historico);
         }
 
         function buscarHistorico(placa) {
             gerarMensagemIndividual();
-            if (placa.length < 3) return;
-            const historico = JSON.parse(localStorage.getItem('star_history') || '[]');
-            const clienteFiel = historico.find(h => h.placa.includes(placa.toUpperCase()));
+            const limpa = placa.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (limpa.length < 3) return;
+            const historico = getHistory();
+            const clienteFiel = historico.find(h =>
+                String(h.placa || '').toUpperCase().replace(/[^A-Z0-9]/g, '').includes(limpa)
+            );
             if (clienteFiel) {
-                document.getElementById('clientName').value = clienteFiel.nome;
+                document.getElementById('clientName').value = clienteFiel.nome || '';
                 if (clienteFiel.veiculo) document.getElementById('carInfo').value = clienteFiel.veiculo;
-            }
-        }
-
-        function formatarDataParaOrdenacao(dataStr) {
-            if (!dataStr) return new Date(0);
-            const [dia, mes, ano] = dataStr.split('/').map(Number);
-            return new Date(ano, mes - 1, dia);
-        }
-
-        function formatarDataParaExibicao(dataStr) {
-            if (!dataStr) return '';
-            const [dia, mes, ano] = dataStr.split('/');
-            const data = new Date(ano, mes - 1, dia);
-            const hoje = new Date();
-            const ontem = new Date(hoje);
-            ontem.setDate(hoje.getDate() - 1);
-            
-            if (data.toDateString() === hoje.toDateString()) {
-                return 'Hoje';
-            } else if (data.toDateString() === ontem.toDateString()) {
-                return 'Ontem';
-            } else {
-                const opcoes = { weekday: 'long', day: 'numeric', month: 'long' };
-                return data.toLocaleDateString('pt-BR', opcoes).replace(/\b\w/g, l => l.toUpperCase());
+                if (clienteFiel.phone) document.getElementById('clientPhone').value = clienteFiel.phone;
+                gerarMensagemIndividual();
             }
         }
 
         function carregarAbaHistorico() {
             const lista = document.getElementById('listaHistorico');
-            let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
+            let historico = getHistory();
             const searchEl = document.getElementById('historySearch');
-            const termo = searchEl ? searchEl.value.trim().toLowerCase().replace(/\s/g, '') : '';
+            const termo = searchEl ? searchEl.value.trim().toLowerCase().replace(/[\s-]/g, '') : '';
+
             if (termo) {
                 historico = historico.filter(item =>
                     [item.nome, item.placa, item.veiculo].some(valor =>
-                        String(valor || '').toLowerCase().replace(/\s/g, '').includes(termo)
+                        String(valor || '').toLowerCase().replace(/[\s-]/g, '').includes(termo)
                     )
                 );
             }
-            
+
             if (historico.length === 0) {
                 lista.innerHTML = '<p style="text-align:center; color:gray; padding: 20px;">Sem histórico de serviços.</p>';
                 return;
             }
 
-            // Ordenar por timestamp (mais recentes primeiro)
-            historico.sort((a, b) => {
-                return (b.timestamp || 0) - (a.timestamp || 0);
-            });
+            historico.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-            // Agrupar por data
             const agrupadoPorData = historico.reduce((acc, item) => {
                 const dataChave = item.data || 'Sem data';
-                if (!acc[dataChave]) {
-                    acc[dataChave] = [];
-                }
+                if (!acc[dataChave]) acc[dataChave] = [];
                 acc[dataChave].push(item);
                 return acc;
             }, {});
 
-            // Renderizar agrupado por data
             let html = '';
             Object.keys(agrupadoPorData).forEach(dataChave => {
                 html += `
                     <div class="history-date-group">
-                        <div class="history-date-header">${dataChave}</div>
+                        <div class="history-date-header">${escapeHtml(dataChave)}</div>
                         <div class="history-date-items">
                 `;
-                
-                agrupadoPorData[dataChave].forEach((item, idx) => {
-                    const indexOriginal = historico.indexOf(item);
+
+                agrupadoPorData[dataChave].forEach(item => {
+                    const safeId = escapeHtml(item.id);
                     html += `
                         <div class="history-item">
                             <div class="history-header">
-                                <span class="history-plate">🚗 ${item.placa}</span>
+                                <span class="history-plate">🚗 ${escapeHtml(item.placa)}</span>
                                 <span class="history-badge">${item.status === 'concluido' ? 'CONCLUÍDO' : 'AGENDADO'}</span>
-                                <span class="history-date">${item.hora || ''}</span>
+                                <span class="history-date">${escapeHtml(item.hora || '')}</span>
                             </div>
-                            <div class="history-client">${item.nome}</div>
-                            ${item.veiculo ? `<div class="history-client">🚗 ${item.veiculo}</div>` : ''}
-                            <div class="history-value">${item.total}</div>
-                            ${item.servicos ? `
+                            <div class="history-client">${escapeHtml(item.nome)}</div>
+                            ${item.veiculo ? `<div class="history-client">🚗 ${escapeHtml(item.veiculo)}</div>` : ''}
+                            <div class="history-value">${escapeHtml(item.total)}</div>
+                            ${Array.isArray(item.servicos) ? `
                                 <div class="history-services">
-                                    ${item.servicos.map(s => `<span class="history-service-badge">${s.icon ? s.icon + ' ' : ''}${s.name || s.nome}</span>`).join('')}
+                                    ${item.servicos.map(s => `<span class="history-service-badge">${s.icon ? escapeHtml(s.icon) + ' ' : ''}${escapeHtml(s.name || s.nome)}</span>`).join('')}
                                 </div>
                             ` : ''}
-                            <div style="margin-top:10px; display:flex; gap:8px">
-                                <button class="btn-save" onclick="enviarProntoWhatsApp('${item.nome}', '${item.placa}', ${indexOriginal})">📱 Pronto</button>
-                                ${item.status !== 'concluido' ? `<button class="btn-save" onclick="marcarConcluido(${indexOriginal})">✅ Concluir</button>` : ''}
-                                <button class="trash-btn" onclick="deletarDoHistorico(${indexOriginal})">🗑️</button>
+                            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                                <button class="btn-save" onclick="enviarProntoWhatsApp('${safeId}')">📱 Pronto</button>
+                                ${item.status !== 'concluido' ? `<button class="btn-save" onclick="marcarConcluido('${safeId}')">✅ Concluir</button>` : ''}
+                                <button class="trash-btn" onclick="deletarDoHistorico('${safeId}')">🗑️</button>
                             </div>
                         </div>
                     `;
                 });
-                
+
                 html += `
                         </div>
                     </div>
                 `;
             });
-            
+
             lista.innerHTML = html;
         }
 
-        function deletarDoHistorico(idx) {
-            if (confirm("Excluir este item do histórico?")) {
-                let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
-                historico.splice(idx, 1);
-                localStorage.setItem('star_history', JSON.stringify(historico));
-                carregarAbaHistorico();
-                showToast("Item removido");
-            }
+        function deletarDoHistorico(id) {
+            if (!confirm("Excluir este item do histórico?")) return;
+            const historico = getHistory().filter(item => item.id !== id);
+            saveHistory(historico);
+            carregarAbaHistorico();
+            showToast("Item removido");
         }
 
-        function marcarConcluido(idx) {
-            let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
-            if (!historico[idx]) return;
-            historico[idx].status = 'concluido';
-            localStorage.setItem('star_history', JSON.stringify(historico));
+        function marcarConcluido(id) {
+            const historico = getHistory();
+            const item = historico.find(h => h.id === id);
+            if (!item) return;
+            item.status = 'concluido';
+            saveHistory(historico);
             carregarAbaHistorico();
             showToast("Agendamento concluído");
         }
 
-        function enviarProntoWhatsApp(nome, placa, idx) {
-            let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
-            const item = historico[idx];
+        function enviarProntoWhatsApp(id) {
+            const item = getHistory().find(h => h.id === id);
             if (!item) return;
 
-            const link = document.getElementById('linkFotos').value;
-            const MAP_LINK = "https://maps.app.goo.gl/KPY28spUTp2C3Xp58";
-
-            let texto = `Seu carro está pronto, *${nome}*! ✨🚗\n\nFinalizamos os serviços no seu *${placa}*!\n\n${link ? `📸 *Veja as fotos do serviço:* ${link}\n\n` : ''}O veículo já está disponível para retirada. 🌟\n\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
+            const link = document.getElementById('linkFotos').value.trim();
+            const veiculoOuPlaca = item.veiculo ? `${item.veiculo} (${item.placa})` : item.placa;
+            const texto = `Seu carro está pronto, *${item.nome}*! ✨🚗\n\nFinalizamos os serviços no seu *${veiculoOuPlaca}*!\n\n${link ? `📸 *Veja as fotos do serviço:* ${link}\n\n` : ''}O veículo já está disponível para retirada. 🌟\n\n📍 *Localização:* ${MAP_LINK}\n\nLuis – *STAR STUDIO CAR* 🚗✨`;
 
             const txt = encodeURIComponent(texto);
-            window.open(`https://wa.me/?text=${txt}`, '_blank');
+            const digits = String(item.phone || '').replace(/\D/g, '');
+            const url = digits.length >= 10
+                ? `https://wa.me/${digits.startsWith('55') ? digits : '55' + digits}?text=${txt}`
+                : `https://wa.me/?text=${txt}`;
+
+            window.open(url, '_blank');
             showToast("WhatsApp aberto com mensagem de PRONTO");
         }
 
@@ -726,9 +732,8 @@
 
         // --- AUXILIARES ---
         function formatarPlaca(input) {
-            let placa = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
-            input.value = placa.length > 3 ? `${placa.slice(0, 3)}-${placa.slice(3)}`
-                                         : placa;
+            const placa = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+            input.value = placa.length > 3 ? `${placa.slice(0, 3)}-${placa.slice(3)}` : placa;
         }
 
         async function copiar(id) {
@@ -737,8 +742,7 @@
             try {
                 await navigator.clipboard.writeText(txt);
                 showToast("Copiado!");
-            } catch (e) {
-                // Fallback
+            } catch {
                 const temp = document.createElement('textarea');
                 temp.value = txt;
                 document.body.appendChild(temp);
@@ -756,44 +760,26 @@
 
         function showToast(msg) {
             const t = document.getElementById('toast');
-            t.innerText = msg; t.style.display = 'block';
-            setTimeout(() => t.style.display = 'none', 2000);
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2200);
         }
 
         function limparCampos() {
-            // Limpar campos de texto
             document.getElementById('clientName').value = "";
+            document.getElementById('clientPhone').value = "";
             document.getElementById('carInfo').value = "";
             document.getElementById('plateInfo').value = "";
             document.getElementById('linkFotos').value = "";
-            
-            // Limpar data e hora (define a data para hoje e limpa o horário)
-            const hoje = new Date();
-            const dataFormatada = hoje.toISOString().split('T')[0];
-            document.getElementById('serviceDate').value = dataFormatada;
+            document.getElementById('serviceDate').value = new Date().toISOString().split('T')[0];
             document.getElementById('serviceTime').value = "";
-            
-            // Desmarcar checkboxes de inspeção e serviços
-            document.querySelectorAll('.insp, .svc').forEach(checkbox => {
-                checkbox.checked = false;
+
+            document.querySelectorAll('.insp, .svc').forEach(cb => {
+                cb.checked = false;
             });
+
             quotePrices.clear();
-            renderQuotePriceEditors();
-            currentMessageType = 'appointment';
-            document.getElementById('appointmentMessageButton').classList.add('active');
-            document.getElementById('quoteMessageButton').classList.remove('active');
-            
-            // Remover seleção visual dos botões de serviço
-            document.querySelectorAll('.service-btn').forEach(btn => {
-                btn.classList.remove('selected');
-                btn.style.background = '';
-            });
-            
-            // Resetar o total
-            document.getElementById('totalValue').innerText = 'R$ 0,00';
-            
-            // Atualizar a mensagem individual
-            gerarMensagemIndividual();
+            setMessageType('appointment');
         }
 
         function copiarStatusSemanal() {
@@ -802,74 +788,89 @@
         }
 
         function enviarWhatsApp() {
-            const tab = document.querySelector('.tab-btn.active').innerText;
-            let id = tab.includes("AGENDA") ? 'outputSemanal' : 'outputIndividual';
-            if (id === 'outputIndividual' && currentMessageType === 'appointment') salvarNoHistorico();
+            const activeTabId = document.querySelector('.tab-content.active')?.id;
+            const isAgenda = activeTabId === 'semanal';
+            const outputId = isAgenda ? 'outputSemanal' : 'outputIndividual';
 
-            const el = document.getElementById(id);
+            if (!isAgenda && currentMessageType === 'appointment') {
+                salvarNoHistorico();
+            }
+
+            const el = document.getElementById(outputId);
             const txt = encodeURIComponent(el ? el.value : "");
-
-            const phoneRaw = document.getElementById('clientPhone') ? document.getElementById('clientPhone').value : '';
-            const digits = (phoneRaw || '').replace(/\D/g, '');
+            const phoneRaw = !isAgenda ? (document.getElementById('clientPhone')?.value || '') : '';
+            const digits = phoneRaw.replace(/\D/g, '');
 
             if (digits.length >= 10) {
-                const num = `55${digits}`;
+                const num = digits.startsWith('55') ? digits : `55${digits}`;
                 window.open(`https://wa.me/${num}?text=${txt}`, '_blank');
             } else {
                 window.open(`https://wa.me/?text=${txt}`, '_blank');
             }
         }
 
+        function escapeIcsText(str) {
+            return String(str ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/;/g, '\\;')
+                .replace(/,/g, '\\,')
+                .replace(/\r?\n/g, '\\n');
+        }
+
         function baixarICS() {
-            const nome = document.getElementById('clientName').value || "Cliente";
-            const carro = document.getElementById('carInfo').value || "Veículo";
-            const placa = document.getElementById('plateInfo').value || "Sem placa";
+            const nome = document.getElementById('clientName').value.trim() || "Cliente";
+            const carro = document.getElementById('carInfo').value.trim() || "Veículo";
+            const placa = document.getElementById('plateInfo').value.trim() || "Sem placa";
             const dataRaw = document.getElementById('serviceDate').value;
             const hora = document.getElementById('serviceTime').value || "09:00";
-            if (!dataRaw) { showToast("Defina data"); return; }
+            if (!dataRaw) { showToast("Defina a data"); return; }
 
             const start = new Date(`${dataRaw}T${hora}:00`);
+            if (Number.isNaN(start.getTime())) { showToast("Data ou hora inválida"); return; }
             const end = new Date(start.getTime() + 60 * 60 * 1000);
-
             const fmt = d => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
-            const ics = `BEGIN:VCALENDAR
-PRODID:-//STAR STUDIO CAR//Agenda//PT-BR
-VERSION:2.0
-CALSCale:GREGORIAN
-METHOD:PUBLISH
-BEGIN:VEVENT
-UID:${Date.now()}@starstudiocar
-DTSTAMP:${fmt(new Date())}
-DTSTART:${fmt(start)}
-DTEND:${fmt(end)}
-SUMMARY:STAR STUDIO CAR - ${nome}
-LOCATION:${MAP_LINK}
-DESCRIPTION:Veículo: ${carro}\\nPlaca: ${placa}
-END:VEVENT
-END:VCALENDAR`;
+            const lines = [
+                'BEGIN:VCALENDAR',
+                'PRODID:-//STAR STUDIO CAR//Agenda//PT-BR',
+                'VERSION:2.0',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                `UID:${Date.now()}@starstudiocar`,
+                `DTSTAMP:${fmt(new Date())}`,
+                `DTSTART:${fmt(start)}`,
+                `DTEND:${fmt(end)}`,
+                `SUMMARY:${escapeIcsText(`STAR STUDIO CAR - ${nome}`)}`,
+                `LOCATION:${escapeIcsText(MAP_LINK)}`,
+                `DESCRIPTION:${escapeIcsText(`Veículo: ${carro}\nPlaca: ${placa}`)}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ];
 
-            const blob = new Blob([ics], { type: 'text/calendar' });
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `star-${dataRaw}-${hora}.ics`;
+            a.download = `star-${dataRaw}-${hora.replace(':', '-')}.ics`;
             a.click();
             URL.revokeObjectURL(a.href);
         }
 
         function abrirGoogleCalendar() {
-            const nome = document.getElementById('clientName').value || "Cliente";
-            const carro = document.getElementById('carInfo').value || "Veículo";
-            const placa = document.getElementById('plateInfo').value || "";
+            const nome = document.getElementById('clientName').value.trim() || "Cliente";
+            const carro = document.getElementById('carInfo').value.trim() || "Veículo";
+            const placa = document.getElementById('plateInfo').value.trim() || "";
             const dataRaw = document.getElementById('serviceDate').value;
             const hora = document.getElementById('serviceTime').value || "09:00";
-            if (!dataRaw) { showToast("Defina data"); return; }
+            if (!dataRaw) { showToast("Defina a data"); return; }
 
             const start = new Date(`${dataRaw}T${hora}:00`);
+            if (Number.isNaN(start.getTime())) { showToast("Data ou hora inválida"); return; }
             const end = new Date(start.getTime() + 60 * 60 * 1000);
             const formatGoogle = date => date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
             const servicos = Array.from(document.querySelectorAll('.svc:checked'))
                 .map(service => service.value).join(', ');
+
             const params = new URLSearchParams({
                 action: 'TEMPLATE',
                 text: `STAR STUDIO CAR - ${nome}`,
@@ -880,201 +881,150 @@ END:VCALENDAR`;
             window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank');
         }
 
-        // --- Serviços dinâmicos e configurações (localStorage) ---
-        async function getServices(useCache = true) {
+        // --- SERVIÇOS LOCAIS (GITHUB PAGES / LOCALSTORAGE) ---
+        function getServices() {
             try {
-                if (localStorage.getItem('star_services_catalog_version') !== '2026-12-06') {
-                    localStorage.setItem('star_services_catalog_version', '2026-12-06');
-                    localStorage.setItem('star_services', JSON.stringify(DEFAULT_SERVICES));
-                    localStorage.setItem('local_services_backup', JSON.stringify(DEFAULT_SERVICES));
+                const cached = localStorage.getItem('star_services');
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
                 }
-
-                // Tenta carregar do cache primeiro, se permitido
-                if (useCache) {
-                    const cached = localStorage.getItem('star_services');
-                    if (cached) {
-                        return JSON.parse(cached);
-                    }
-                }
-
-                // Se não encontrar no cache ou se useCache for false, tenta carregar do servidor
-                const serverServices = await loadServicesFromServer();
-                if (serverServices) {
-                    return serverServices;
-                }
-
-                // Se não conseguir carregar do servidor, usa o backup local ou os padrões
-                const localBackup = localStorage.getItem('local_services_backup');
-                if (localBackup) {
-                    return JSON.parse(localBackup);
-                }
-
-                // Se nada mais estiver disponível, retorna os serviços padrão
-                return DEFAULT_SERVICES.slice();
-
             } catch (e) {
-                console.error('Erro ao carregar serviços:', e);
-                return DEFAULT_SERVICES.slice();
+                console.error('Erro ao ler serviços do cache:', e);
             }
+            const initial = DEFAULT_SERVICES.map(s => ({ ...s }));
+            localStorage.setItem('star_services_catalog_version', CATALOG_VERSION);
+            localStorage.setItem('star_services', JSON.stringify(initial));
+            return initial;
         }
 
         function saveServices(arr) {
             localStorage.setItem('star_services', JSON.stringify(arr));
-            // attempt to save to server if endpoint exists
-            postServicesIfAvailable(arr);
         }
 
-        // Função para carregar serviços do servidor
-        async function loadServicesFromServer() {
-            try {
-                const response = await fetch('/services.json');
-                if (!response.ok) throw new Error('Falha ao carregar serviços');
-                const serverServices = await response.json();
-                if (Array.isArray(serverServices) && serverServices.length > 0) {
-                    // Salva os serviços do servidor no localStorage
-                    localStorage.setItem('star_services', JSON.stringify(serverServices));
-                    return serverServices;
-                }
-            } catch (error) {
-                console.warn('Não foi possível carregar serviços do servidor:', error);
-            }
-            return null;
-        }
-
-        // Função para sincronizar serviços com o servidor
-        async function postServicesIfAvailable(arr) {
-            try {
-                const response = await fetch('/save_services.php', {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-API-Key': 'star_studio_secure_key_2024'
-                    },
-                    body: JSON.stringify(arr)
-                });
-
-                if (!response.ok) throw new Error('Falha na sincronização');
-
-                // Se a sincronização for bem-sucedida, salva uma cópia local
-                localStorage.setItem('last_sync', new Date().toISOString());
-
-                // Salva os serviços no arquivo local para referência futura
-                localStorage.setItem('local_services_backup', JSON.stringify(arr));
-
-                const result = await response.json();
-                console.log('Serviços sincronizados com sucesso:', result);
-                return result;
-            } catch (e) {
-                console.warn('Falha ao sincronizar com o servidor:', e);
-                // Em caso de falha, mantém os dados localmente
-                localStorage.setItem('local_services_backup', JSON.stringify(arr));
-                return null;
-            }
-        }
-
-        async function renderServicesGrid() {
-            const services = await getServices();
+        function renderServicesGrid() {
+            const services = getServices();
             const container = document.getElementById('servicesGrid');
             if (!container) return;
-            const favorites = JSON.parse(localStorage.getItem('star_service_favorites') || '[]');
+
+            const checkedIds = new Set(
+                Array.from(document.querySelectorAll('.svc:checked')).map(el => el.dataset.serviceId)
+            );
+
+            let favorites = [];
+            try {
+                favorites = JSON.parse(localStorage.getItem('star_service_favorites') || '[]');
+            } catch {
+                favorites = [];
+            }
+
             const ordered = [...services].sort((a, b) =>
                 Number(favorites.includes(b.id)) - Number(favorites.includes(a.id))
             );
-            container.innerHTML = ordered.map(s => `
-                <label class="service-item">
-                    <input type="checkbox" class="svc" data-service-id="${s.id}" data-price="${s.price}" data-pix-price="${s.pix ?? s.price}" value="${s.name}" onchange="onServiceSelectionChange()">
-                    <span class="favorite-service" title="Adicionar aos favoritos"
-                        onclick="event.preventDefault(); event.stopPropagation(); toggleFavoriteService('${s.id}')">${favorites.includes(s.id) ? '⭐' : '☆'}</span>
-                    <div class="svc-icon">${s.icon}</div>
-                    <div class="svc-info">
-                        <span class="svc-title">${s.name}</span>
-                        <span class="svc-price">Valor: ${fmtBRL.format(s.price)}</span>
-                        <span class="svc-pix-price">Pix: ${fmtBRL.format(s.pix ?? s.price)}</span>
-                    </div>
-                </label>
-            `).join('');
+
+            container.innerHTML = ordered.map(s => {
+                const isChecked = checkedIds.has(s.id) ? 'checked' : '';
+                return `
+                    <label class="service-item">
+                        <input type="checkbox" class="svc" data-service-id="${escapeHtml(s.id)}"
+                            data-price="${Number(s.price) || 0}"
+                            data-pix-price="${Number(s.pix ?? s.price) || 0}"
+                            value="${escapeHtml(s.name)}" ${isChecked}
+                            onchange="onServiceSelectionChange()">
+                        <span class="favorite-service" title="Adicionar aos favoritos"
+                            onclick="event.preventDefault(); event.stopPropagation(); toggleFavoriteService('${escapeHtml(s.id)}')">${favorites.includes(s.id) ? '⭐' : '☆'}</span>
+                        <div class="svc-icon">${escapeHtml(s.icon)}</div>
+                        <div class="svc-info">
+                            <span class="svc-title">${escapeHtml(s.name)}</span>
+                            <span class="svc-price">Valor: ${fmtBRL.format(s.price)}</span>
+                            <span class="svc-pix-price">Pix: ${fmtBRL.format(s.pix ?? s.price)}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            onServiceSelectionChange();
         }
 
-        async function renderConfigServices() {
-            const services = await getServices();
+        function renderConfigServices() {
+            const services = getServices();
             const cfg = document.getElementById('configServices');
             if (!cfg) return;
+
             cfg.innerHTML = services.map(s => `
                 <div class="config-card">
                     <div style="margin-bottom:8px; display:flex; gap:8px">
-                        <input class="cfg-name" data-id="${s.id}" value="${s.name}" readonly
+                        <input class="cfg-name" data-id="${escapeHtml(s.id)}" value="${escapeHtml(s.name)}" readonly
                             style="margin-bottom:0; font-weight:700" aria-label="Nome do serviço">
-                        <input class="cfg-icon" data-id="${s.id}" value="${s.icon || ''}" readonly maxlength="4"
+                        <input class="cfg-icon" data-id="${escapeHtml(s.id)}" value="${escapeHtml(s.icon || '')}" readonly maxlength="4"
                             style="width:52px; margin-bottom:0; text-align:center" aria-label="Ícone do serviço">
                     </div>
                     <div class="cfg-row">
-                        <div class="icon-box">${s.icon}</div>
+                        <div class="icon-box">${escapeHtml(s.icon)}</div>
                         <div class="cfg-prices">
                             <label class="cfg-price-field">Valor
                                 <div class="price-box">
                                     <span class="currency">R$</span>
-                                    <input data-id="${s.id}" class="cfg-price" value="${Number(s.price).toFixed(2).replace('.', ',')}" />
+                                    <input data-id="${escapeHtml(s.id)}" class="cfg-price" readonly value="${Number(s.price).toFixed(2).replace('.', ',')}" />
                                 </div>
                             </label>
                             <label class="cfg-price-field">Valor Pix
                                 <div class="price-box">
                                     <span class="currency">R$</span>
-                                    <input data-id="${s.id}" class="cfg-pix" value="${Number(s.pix ?? s.price).toFixed(2).replace('.', ',')}" />
+                                    <input data-id="${escapeHtml(s.id)}" class="cfg-pix" readonly value="${Number(s.pix ?? s.price).toFixed(2).replace('.', ',')}" />
                                 </div>
                             </label>
                         </div>
                     </div>
                     <div style="margin-top:10px; display:flex; gap:8px">
-                        <button class="btn-save" onclick="editService('${s.id}')">✏️ Editar</button>
-                        <button class="btn-save" onclick="saveServiceEdits('${s.id}')">💾 Salvar</button>
-                        <button class="trash-btn" onclick="deleteService('${s.id}')">🗑️</button>
+                        <button class="btn-save" onclick="editService('${escapeHtml(s.id)}')">✏️ Editar</button>
+                        <button class="btn-save" onclick="saveServiceEdits('${escapeHtml(s.id)}')">💾 Salvar</button>
+                        <button class="trash-btn" onclick="deleteService('${escapeHtml(s.id)}')">🗑️</button>
                     </div>
                 </div>
             `).join('');
-            // attach input formatting/validation for prices
+
             attachPriceFormatting();
         }
 
-        async function saveServiceEdits(id) {
-            try {
-                const services = await getServices();
-                const priceEl = document.querySelector(`.cfg-price[data-id='${id}']`);
-                const pixEl = document.querySelector(`.cfg-pix[data-id='${id}']`);
-                const nameEl = document.querySelector(`.cfg-name[data-id='${id}']`);
-                const iconEl = document.querySelector(`.cfg-icon[data-id='${id}']`);
-                const svc = services.find(s => s.id === id);
-                if (!svc) return;
+        function saveServiceEdits(id) {
+            const services = getServices();
+            const priceEl = document.querySelector(`.cfg-price[data-id='${id}']`);
+            const pixEl = document.querySelector(`.cfg-pix[data-id='${id}']`);
+            const nameEl = document.querySelector(`.cfg-name[data-id='${id}']`);
+            const iconEl = document.querySelector(`.cfg-icon[data-id='${id}']`);
+            const svc = services.find(s => s.id === id);
+            if (!svc) return;
 
-                const name = nameEl ? nameEl.value.trim() : '';
-                if (!name) {
-                    alert('Informe um nome para o serviço.');
-                    return;
-                }
-
-                const price = getPriceValue(priceEl);
-                if (!priceEl || price <= 0) {
-                    alert('Informe um valor válido para o serviço.');
-                    return;
-                }
-                const pixPrice = pixEl && pixEl.value.trim() ? getPriceValue(pixEl) : price;
-                if (pixPrice < 0) {
-                    alert('Informe um valor Pix válido.');
-                    return;
-                }
-                svc.name = name;
-                svc.icon = iconEl ? iconEl.value.trim() || '🛠️' : svc.icon;
-                svc.price = price;
-                svc.pix = pixPrice;
-
-                await saveServices(services);
-                await renderServicesGrid();
-                await renderConfigServices();
-            } catch (error) {
-                console.error('Erro ao salvar edição do serviço:', error);
-                alert('Ocorreu um erro ao salvar as alterações. Por favor, tente novamente.');
+            const name = nameEl ? nameEl.value.trim() : '';
+            if (!name) {
+                alert('Informe um nome para o serviço.');
+                return;
             }
+
+            const price = getPriceValue(priceEl);
+            if (!priceEl || price <= 0) {
+                alert('Informe um valor válido para o serviço.');
+                return;
+            }
+
+            const pixPrice = pixEl && pixEl.value.trim() ? getPriceValue(pixEl) : price;
+            if (pixPrice < 0) {
+                alert('Informe um valor Pix válido.');
+                return;
+            }
+
+            svc.name = name;
+            svc.icon = iconEl ? iconEl.value.trim() || '🛠️' : svc.icon;
+            svc.price = price;
+            svc.pix = pixPrice;
+
+            saveServices(services);
+            renderServicesGrid();
+            renderConfigServices();
+            showToast('Serviço atualizado!');
         }
 
-        // Get numeric price value from input
         function getPriceValue(priceInput) {
             if (!priceInput) return 0;
             let value = priceInput.value.replace(/[^\d,.-]/g, '');
@@ -1087,68 +1037,40 @@ END:VCALENDAR`;
             return Number.isFinite(price) ? Math.round((price + Number.EPSILON) * 100) / 100 : 0;
         }
 
-        // Format price input for display
         function formatPrice(input) {
             if (!input) return 0;
-
-            // Get the numeric value
             const value = getPriceValue(input);
-
-            // Format as BRL currency (R$ 0,00)
             input.value = value.toLocaleString('pt-BR', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
-
             return value;
         }
 
-        // Validate form fields
         function validateField(field) {
             const value = field.value.trim();
             const validationType = field.dataset.validate;
             const inputContainer = field.closest('.input-with-icon');
 
-            // Reset error state
             inputContainer?.classList.remove('error');
-
-            // Skip validation if field is not required and empty
             if (!field.required && !value) return true;
 
-            // Validation rules
             let isValid = true;
-
-            switch (validationType) {
-                case 'text':
-                    isValid = value.length >= 2;
-                    break;
-
-                case 'price':
-                    const price = getPriceValue({ value });
-                    isValid = price > 0;
-                    break;
-
-                case 'number':
-                    // Valida se é um número e se está entre as durações permitidas (2, 4, 6, 8 horas)
-                    const validDurations = ['2', '4', '6', '8'];
-                    isValid = validDurations.includes(String(value));
-                    break;
-
-                default:
-                    isValid = value.length > 0;
+            if (validationType === 'text') {
+                isValid = value.length >= 2;
+            } else if (validationType === 'price') {
+                isValid = getPriceValue({ value }) > 0;
+            } else {
+                isValid = value.length > 0;
             }
 
-            // Update UI
             if (!isValid && inputContainer) {
-                inputContainer.classList.add('error');
-                inputContainer.classList.add('shake');
+                inputContainer.classList.add('error', 'shake');
                 setTimeout(() => inputContainer.classList.remove('shake'), 500);
             }
-
             return isValid;
         }
 
-        // Show success message
         function showSuccessMessage() {
             const successMsg = document.querySelector('.success-message');
             if (successMsg) {
@@ -1157,40 +1079,26 @@ END:VCALENDAR`;
             }
         }
 
-        // Reset form
         function resetForm() {
             const form = document.getElementById('serviceForm');
             if (!form) return;
-
             form.reset();
-            document.querySelectorAll('.input-with-icon').forEach(el => {
-                el.classList.remove('error');
-            });
-
-            const nameInput = document.getElementById('newServiceName');
-            if (nameInput) nameInput.focus();
+            document.querySelectorAll('.input-with-icon').forEach(el => el.classList.remove('error'));
+            document.getElementById('newServiceName')?.focus();
         }
 
-        // Add new service
-        async function addNewService(event) {
+        function addNewService(event) {
             if (event) event.preventDefault();
 
             const nameInput = document.getElementById('newServiceName');
             const priceInput = document.getElementById('newServicePrice');
             const pixPriceInput = document.getElementById('newServicePixPrice');
-            const saveButton = document.getElementById('saveButton');
-            const spinner = saveButton?.querySelector('.loading-spinner');
 
-            // Validate all fields
             const isNameValid = nameInput ? validateField(nameInput) : false;
             const isPriceValid = priceInput ? validateField(priceInput) : false;
+            if (!isNameValid || !isPriceValid) return false;
 
-            if (!isNameValid || !isPriceValid) {
-                return false;
-            }
-
-            // Get numeric price values
-            const price = priceInput ? getPriceValue(priceInput) : 0;
+            const price = getPriceValue(priceInput);
             const pixPrice = pixPriceInput && pixPriceInput.value.trim()
                 ? getPriceValue(pixPriceInput)
                 : price;
@@ -1200,90 +1108,28 @@ END:VCALENDAR`;
                 return false;
             }
 
-            try {
-                // Show loading state
-                if (saveButton) saveButton.disabled = true;
-                if (spinner) spinner.style.display = 'block';
-
-                // Simulate API call (replace with actual API call)
-                await new Promise(resolve => setTimeout(resolve, 1000));
-
-                // Get existing services
-                const services = await getServices();
-
-                // Check if service already exists to avoid duplicates
-                const serviceName = nameInput.value.trim();
-                const exists = services.find(s => s.name.toLowerCase() === serviceName.toLowerCase());
-
-                if (exists) {
-                    alert('Este serviço já existe!');
-                    return false;
-                }
-
-                // Add new service
-                const newService = {
-                    id: 's' + Date.now(),
-                    name: nameInput.value.trim(),
-                    price: price,
-                    pix: pixPrice,
-                    icon: '🔧' // Default icon
-                };
-
-                services.push(newService);
-                await saveServices(services);
-
-                // Show success message
-                showSuccessMessage();
-
-                // Reset form
-                resetForm();
-
-                // Update services list
-                await renderServicesGrid();
-                await renderConfigServices();
-
-            } catch (error) {
-                console.error('Error saving service:', error);
-                alert('Ocorreu um erro ao salvar o serviço. Por favor, tente novamente.');
-            } finally {
-                // Reset loading state
-                if (saveButton) saveButton.disabled = false;
-                if (spinner) spinner.style.display = 'none';
+            const services = getServices();
+            const serviceName = nameInput.value.trim();
+            if (services.some(s => s.name.toLowerCase() === serviceName.toLowerCase())) {
+                alert('Este serviço já existe!');
+                return false;
             }
 
+            services.push({
+                id: 's' + Date.now(),
+                name: serviceName,
+                price,
+                pix: pixPrice,
+                icon: '🔧'
+            });
+
+            saveServices(services);
+            showSuccessMessage();
+            resetForm();
+            renderServicesGrid();
+            renderConfigServices();
             return false;
         }
-
-        // Initialize form events when DOM is loaded
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.getElementById('serviceForm');
-            const nameInput = document.getElementById('newServiceName');
-            const priceInput = document.getElementById('newServicePrice');
-
-            if (form) {
-                // Real-time validation
-                if (nameInput) {
-                    nameInput.addEventListener('blur', () => validateField(nameInput));
-                }
-                if (priceInput) {
-                    priceInput.addEventListener('blur', () => validateField(priceInput));
-                }
-
-                // Submit handler
-                form.addEventListener('submit', addNewService);
-            }
-
-            // Focus on name field when config tab is opened
-            const configTab = document.querySelector('.tab-btn[onclick*="config"]');
-            if (configTab && nameInput) {
-                configTab.addEventListener('click', function () {
-                    setTimeout(() => nameInput.focus(), 300);
-                });
-            }
-
-            // Initialize price formatting for config items
-            attachPriceFormatting();
-        });
 
         function attachPriceFormatting() {
             document.querySelectorAll('.cfg-price, .cfg-pix, #newServicePrice, #newServicePixPrice')
@@ -1317,207 +1163,191 @@ END:VCALENDAR`;
         }
 
         function toggleFavoriteService(id) {
-            let favorites = JSON.parse(localStorage.getItem('star_service_favorites') || '[]');
+            let favorites = [];
+            try {
+                favorites = JSON.parse(localStorage.getItem('star_service_favorites') || '[]');
+            } catch {
+                favorites = [];
+            }
             favorites = favorites.includes(id)
-                ? favorites.filter(favoriteId => favoriteId !== id)
+                ? favorites.filter(favId => favId !== id)
                 : [...favorites, id];
             localStorage.setItem('star_service_favorites', JSON.stringify(favorites));
             renderServicesGrid();
             showToast(favorites.includes(id) ? 'Serviço marcado como favorito' : 'Favorito removido');
         }
 
-        async function restaurarServicosPadrao() {
+        function restaurarServicosPadrao() {
             if (!confirm('Restaurar o catálogo completo dos serviços padrão?')) return;
-            const defaults = DEFAULT_SERVICES.map(service => ({ ...service }));
-            await saveServices(defaults);
+            const defaults = DEFAULT_SERVICES.map(s => ({ ...s }));
+            saveServices(defaults);
             localStorage.removeItem('star_service_favorites');
-            await renderServicesGrid();
-            await renderConfigServices();
+            renderServicesGrid();
+            renderConfigServices();
             showToast('Serviços padrão restaurados');
         }
 
-        async function deleteService(id) {
+        function deleteService(id) {
             if (!confirm('Remover este serviço?')) return;
-            try {
-                const services = await getServices();
-                const updatedServices = services.filter(s => s.id !== id);
-                await saveServices(updatedServices);
-                await renderServicesGrid();
-                await renderConfigServices();
-            } catch (error) {
-                console.error('Erro ao remover serviço:', error);
-                alert('Ocorreu um erro ao remover o serviço. Por favor, tente novamente.');
-            }
+            const updatedServices = getServices().filter(s => s.id !== id);
+            saveServices(updatedServices);
+            renderServicesGrid();
+            renderConfigServices();
+            showToast('Serviço removido');
         }
 
-        // Inicialização da aplicação
-        async function initApp() {
-            // Inicializa a agenda e os dias da semana
+        // --- BACKUP (EXPORTAR / IMPORTAR JSON) ---
+        function exportarBackup() {
+            const payload = {
+                app: 'Star Studio Car',
+                exportedAt: new Date().toISOString(),
+                data: {
+                    star_services: localStorage.getItem('star_services'),
+                    star_history: localStorage.getItem('star_history'),
+                    star_agenda_status: localStorage.getItem('star_agenda_status'),
+                    star_agenda_data: localStorage.getItem('star_agenda_data'),
+                    star_service_favorites: localStorage.getItem('star_service_favorites')
+                }
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            const hoje = new Date().toISOString().split('T')[0];
+            a.href = URL.createObjectURL(blob);
+            a.download = `star-studio-backup-${hoje}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Backup exportado!');
+        }
+
+        function importarBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    const data = parsed?.data || parsed;
+                    if (!data || typeof data !== 'object') {
+                        throw new Error('Formato inválido');
+                    }
+                    if (!confirm('Restaurar backup? Os dados atuais serão substituídos.')) {
+                        event.target.value = '';
+                        return;
+                    }
+
+                    const keys = [
+                        'star_services',
+                        'star_history',
+                        'star_agenda_status',
+                        'star_agenda_data',
+                        'star_service_favorites'
+                    ];
+                    keys.forEach(k => {
+                        if (data[k] !== undefined && data[k] !== null) {
+                            const val = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]);
+                            localStorage.setItem(k, val);
+                        }
+                    });
+
+                    carregarAgendaSalva();
+                    renderServicesGrid();
+                    renderConfigServices();
+                    carregarAbaHistorico();
+                    showToast('Backup restaurado com sucesso!');
+                } catch (err) {
+                    console.error(err);
+                    alert('Arquivo de backup inválido.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- INICIALIZAÇÃO ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('serviceForm');
+            const nameInput = document.getElementById('newServiceName');
+            const priceInput = document.getElementById('newServicePrice');
+
+            if (form) {
+                nameInput?.addEventListener('blur', () => validateField(nameInput));
+                priceInput?.addEventListener('blur', () => validateField(priceInput));
+                form.addEventListener('submit', addNewService);
+            }
+
+            attachPriceFormatting();
+        });
+
+        function initApp() {
             initAgenda();
 
-            // Limpa duplicatas existentes por nome antes de renderizar
-            try {
-                const services = await getServices();
-                const seen = new Set();
-                const uniqueServices = services.filter(s => {
-                    const name = s.name.toLowerCase().trim();
-                    if (seen.has(name)) return false;
-                    seen.add(name);
-                    return true;
-                });
-                if (uniqueServices.length !== services.length) {
-                    await saveServices(uniqueServices);
-                }
-            } catch (e) {
-                console.error('Erro ao limpar duplicatas:', e);
+            // Remove duplicatas por nome preservando os cadastrados
+            const services = getServices();
+            const seen = new Set();
+            const uniqueServices = services.filter(s => {
+                const name = String(s.name || '').toLowerCase().trim();
+                if (!name || seen.has(name)) return false;
+                seen.add(name);
+                return true;
+            });
+            if (uniqueServices.length !== services.length) {
+                saveServices(uniqueServices);
             }
 
-            // Carrega serviços do servidor ao iniciar
-            try {
-                const services = await getServices(false); // false para forçar atualização do servidor
-                // Renderiza a grade de serviços
-                await renderServicesGrid();
-                // Removido renderConfigServices daqui para evitar duplicidade de renderização inicial
-                // e garantir que ele só carregue quando o usuário abrir a aba de configuração
-            } catch (error) {
-                console.error('Erro ao carregar serviços iniciais:', error);
-            }
+            renderServicesGrid();
+            gerarMensagemIndividual();
         }
 
-        window.onload = initApp;
-        // Registra o Service Worker e configura o prompt de instalação
-        if ('serviceWorker' in navigator) {
-            let deferredPrompt;
+        window.addEventListener('load', initApp);
 
-            // Configura o evento para o prompt de instalação
+        // --- PWA / SERVICE WORKER ---
+        if ('serviceWorker' in navigator) {
             window.addEventListener('beforeinstallprompt', (e) => {
-                console.log('beforeinstallprompt disparado');
-                // Previne que o prompt apareça automaticamente
                 e.preventDefault();
-                // Armazena o evento para que possa ser acionado depois
                 window.deferredPrompt = e;
 
-                // Mostra o botão de instalação
-                showInstallPromotion();
-            });
-
-            // Função para mostrar o botão de instalação
-            function showInstallPromotion() {
-                // Verifica se já existe um botão de instalação
                 let installButton = document.getElementById('installButton');
-
                 if (!installButton) {
-                    // Cria o botão de instalação
                     installButton = document.createElement('button');
                     installButton.id = 'installButton';
                     installButton.textContent = 'Instalar App';
-                    installButton.style.position = 'fixed';
-                    installButton.style.bottom = '20px';
-                    installButton.style.left = '50%';
-                    installButton.style.transform = 'translateX(-50%)';
-                    installButton.style.padding = '10px 20px';
-                    installButton.style.backgroundColor = '#f59e0b';
-                    installButton.style.color = 'black';
-                    installButton.style.border = 'none';
-                    installButton.style.borderRadius = '20px';
-                    installButton.style.zIndex = '1000';
-                    installButton.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+                    Object.assign(installButton.style, {
+                        position: 'fixed',
+                        bottom: '20px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        padding: '10px 20px',
+                        backgroundColor: '#f59e0b',
+                        color: 'black',
+                        border: 'none',
+                        borderRadius: '20px',
+                        fontWeight: '700',
+                        zIndex: '1000',
+                        boxShadow: '0 2px 10px rgba(0,0,0,0.2)'
+                    });
                     document.body.appendChild(installButton);
 
-                    // Adiciona o evento de clique ao botão
-                    installButton.addEventListener('click', installApp);
-                }
-            }
-
-            // Função para instalar o aplicativo
-            function installApp() {
-                if (window.deferredPrompt) {
-                    // Mostra o prompt de instalação
-                    window.deferredPrompt.prompt();
-
-                    // Aguarda a resposta do usuário
-                    window.deferredPrompt.userChoice.then((choiceResult) => {
-                        console.log('User choice', choiceResult.outcome);
-
-                        if (choiceResult.outcome === 'accepted') {
-                            console.log('Usuário aceitou a instalação');
-                        } else {
-                            console.log('Usuário recusou a instalação');
-                        }
-
-                        // Limpa o deferredPrompt
-                        window.deferredPrompt = null;
-
-                        // Remove o botão de instalação
-                        const installButton = document.getElementById('installButton');
-                        if (installButton) {
+                    installButton.addEventListener('click', () => {
+                        if (!window.deferredPrompt) return;
+                        window.deferredPrompt.prompt();
+                        window.deferredPrompt.userChoice.then(() => {
+                            window.deferredPrompt = null;
                             installButton.remove();
-                        }
+                        });
                     });
                 }
-            }
+            });
 
-            // Registra o Service Worker
             navigator.serviceWorker.register('/Star/sw.js')
-                .then(registration => {
-                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
-
-                    // Verifica se já está instalado
+                .then(() => {
                     if (window.matchMedia('(display-mode: standalone)').matches) {
-                        console.log('Aplicativo já instalado');
                         const installButton = document.getElementById('installButton');
-                        if (installButton) {
-                            installButton.style.display = 'none';
-                        }
+                        if (installButton) installButton.style.display = 'none';
                     }
                 })
-                .catch(err => console.error('Falha no registro do ServiceWorker: ', err));
-
-            // Otimização de imagens - Lazy Loading avançado
-            const imageObserver = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const img = entry.target;
-                        
-                        // Adiciona classe quando carregar
-                        img.addEventListener('load', () => {
-                            img.classList.add('loaded');
-                        });
-                        
-                        // Para imagens com data-src
-                        if (img.dataset.src) {
-                            img.src = img.dataset.src;
-                            img.removeAttribute('data-src');
-                        }
-                        
-                        observer.unobserve(img);
-                    }
-                });
-            }, {
-                rootMargin: '50px 0px',
-                threshold: 0.01
-            });
-
-            // Observa todas as imagens com loading="lazy"
-            document.querySelectorAll('img[loading="lazy"]').forEach(img => {
-                imageObserver.observe(img);
-            });
-
-            // Preload crítico para o logo
-            const logo = document.querySelector('header img');
-            if (logo) {
-                // Prioridade alta para o logo
-                logo.fetchPriority = 'high';
-                
-                // Adiciona placeholder enquanto carrega
-                logo.classList.add('image-loading');
-                logo.addEventListener('load', () => {
-                    logo.classList.remove('image-loading');
-                    logo.classList.add('loaded');
-                });
-            }
-
-            console.log('🚀 Otimização de imagens ativada!');
+                .catch(err => console.error('Falha no registro do ServiceWorker:', err));
         }
     </script>
 </body>
