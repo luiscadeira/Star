@@ -679,18 +679,33 @@ textarea:focus {
     margin-top: 18px;
 }
 
-.quote-price-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
+.quote-price-service {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     color: #e4e4e7;
 }
 
-.quote-price-row input {
-    width: 140px;
-    margin: 0;
+.quote-price-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.quote-price-field,
+.cfg-price-field {
+    display: block;
+    color: var(--text-sub);
+    font-size: 0.8rem;
+}
+
+.quote-price-field input {
+    margin: 5px 0 0;
+}
+
+.svc-pix-price {
+    color: #a1a1a1;
+    font-size: 0.8rem;
 }
 
 .message-type-actions {
@@ -727,7 +742,8 @@ textarea:focus {
     color: #fbbf24;
 }
 
-.service-item:has(input:checked) .svc-price {
+.service-item:has(input:checked) .svc-price,
+.service-item:has(input:checked) .svc-pix-price {
     color: #fbbf24;
 }
 
@@ -834,14 +850,8 @@ textarea:focus {
 }
 
 @media (max-width: 420px) {
-    .quote-price-row {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .quote-price-row input {
-        width: 100%;
+    .quote-price-fields {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -919,6 +929,25 @@ textarea {
     margin-bottom: 10px;
 }
 
+.cfg-prices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.cfg-price-field .price-box {
+    gap: 4px;
+}
+
+.cfg-price-field .cfg-price,
+.cfg-price-field .cfg-pix {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
 .icon-box {
     width: 48px;
     height: 48px;
@@ -942,7 +971,8 @@ textarea {
     font-weight: 800;
 }
 
-.cfg-price {
+.cfg-price,
+.cfg-pix {
     background: rgba(0, 0, 0, 0.3);
     color: #e4e4e7;
     border: 1px solid rgba(255, 255, 255, 0.08);

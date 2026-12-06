@@ -49,7 +49,7 @@ Controle visual da disponibilidade:
 
 ### 4️⃣ **Configurações**
 
-- Gerenciamento de serviços, preços e ícones.
+- Gerenciamento de serviços, valores normais, valores Pix e ícones.
 - Tudo salvo localmente ou sincronizado com o servidor.
 
 ---

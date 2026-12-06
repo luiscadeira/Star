@@ -157,8 +157,8 @@
                     style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;letter-spacing:1px;">
                     <span style="font-size:1.3em;">&#x2699;</span> CONFIGURAÇÕES & SERVIÇOS
                 </div>
-                <p style="color:var(--text-sub); font-size:0.95rem;margin-bottom:18px;">Gerencie os serviços, preços e
-                    ícones. Tudo salvo localmente.</p>
+                <p style="color:var(--text-sub); font-size:0.95rem;margin-bottom:18px;">Gerencie os serviços, valores
+                    normal e Pix, e ícones. Tudo salvo localmente.</p>
                 <div style="display:flex; gap:10px; margin-top:8px;">
                     <button class="btn btn-reload"
                         style="background:linear-gradient(90deg,#333,#444);color:white;border-radius:12px;font-weight:700;"
@@ -181,6 +181,14 @@
                             <input type="text" id="newServicePrice" placeholder="0,00" class="form-input price-input"
                                 inputmode="decimal" required data-validate="price">
                             <div class="error-message">Por favor, insira um preço válido</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-with-icon">
+                            <span class="input-icon">💠</span>
+                            <span class="currency">R$</span>
+                            <input type="text" id="newServicePixPrice" placeholder="Valor Pix (opcional)"
+                                class="form-input price-input" inputmode="decimal">
                         </div>
                     </div>
                     <div class="form-group">
@@ -368,6 +376,14 @@
         // --- Veículo ---
         let currentMessageType = 'appointment';
         const quotePrices = new Map();
+        const DEFAULT_SERVICES = [
+            { id: 's1', name: 'Lavagem Comercial', price: 60, pix: 60, icon: '🧼' },
+            { id: 's2', name: 'Lavagem Detalhada', price: 185, pix: 185, icon: '✨' },
+            { id: 's3', name: 'Higienização de Banco', price: 185, pix: 185, icon: '🪑' },
+            { id: 's4', name: 'Higienização Completa', price: 285, pix: 285, icon: '🧽' },
+            { id: 's5', name: 'Polimento c/ Enceramento', price: 375, pix: 375, icon: '💎' },
+            { id: 's6', name: 'Higienização + Polimento', price: 595, pix: 595, icon: '🏆' }
+        ];
 
         function setMessageType(type) {
             currentMessageType = type;
@@ -391,34 +407,55 @@
 
             const title = document.createElement('div');
             title.className = 'section-title';
-            title.textContent = '💰 Valores para orçamento (editáveis)';
+            title.textContent = '💰 Valores do orçamento (editáveis)';
             container.appendChild(title);
 
             selected.forEach(service => {
                 const id = service.dataset.serviceId;
                 const catalogPrice = Number(service.dataset.price) || 0;
-                if (!quotePrices.has(id)) quotePrices.set(id, catalogPrice);
+                const catalogPixPrice = Number(service.dataset.pixPrice);
+                if (!quotePrices.has(id)) {
+                    quotePrices.set(id, {
+                        price: catalogPrice,
+                        pixPrice: Number.isFinite(catalogPixPrice) ? catalogPixPrice : catalogPrice
+                    });
+                }
 
-                const row = document.createElement('label');
-                row.className = 'quote-price-row';
+                const row = document.createElement('div');
+                row.className = 'quote-price-service';
 
                 const name = document.createElement('span');
                 name.textContent = service.value;
+                row.appendChild(name);
 
-                const input = document.createElement('input');
-                input.type = 'number';
-                input.min = '0';
-                input.step = '0.01';
-                input.inputMode = 'decimal';
-                input.setAttribute('aria-label', `Preço de orçamento: ${service.value}`);
-                input.value = quotePrices.get(id).toFixed(2);
-                input.addEventListener('input', () => {
-                    const price = Number(input.value);
-                    quotePrices.set(id, Number.isFinite(price) && price >= 0 ? price : 0);
-                    if (currentMessageType === 'quote') gerarMensagemIndividual();
+                const fields = document.createElement('div');
+                fields.className = 'quote-price-fields';
+                [
+                    { property: 'price', label: 'Valor', value: quotePrices.get(id).price },
+                    { property: 'pixPrice', label: 'Valor Pix', value: quotePrices.get(id).pixPrice }
+                ].forEach(field => {
+                    const fieldLabel = document.createElement('label');
+                    fieldLabel.className = 'quote-price-field';
+                    fieldLabel.textContent = field.label;
+
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = '0';
+                    input.step = '0.01';
+                    input.inputMode = 'decimal';
+                    input.setAttribute('aria-label', `${field.label} do orçamento: ${service.value}`);
+                    input.value = field.value.toFixed(2);
+                    input.addEventListener('input', () => {
+                        const price = Number(input.value);
+                        const values = quotePrices.get(id);
+                        values[field.property] = Number.isFinite(price) && price >= 0 ? price : 0;
+                        if (currentMessageType === 'quote') gerarMensagemIndividual();
+                    });
+                    fieldLabel.appendChild(input);
+                    fields.appendChild(fieldLabel);
                 });
 
-                row.append(name, input);
+                row.appendChild(fields);
                 container.appendChild(row);
             });
         }
@@ -432,15 +469,22 @@
 
             const selecionados = Array.from(document.querySelectorAll('.svc:checked')).map(service => {
                 const catalogPrice = Number(service.dataset.price) || 0;
-                const quotePrice = quotePrices.has(service.dataset.serviceId)
-                    ? quotePrices.get(service.dataset.serviceId)
-                    : catalogPrice;
-                return { name: service.value, catalogPrice, quotePrice };
+                const catalogPixPrice = Number(service.dataset.pixPrice);
+                const prices = quotePrices.get(service.dataset.serviceId);
+                return {
+                    name: service.value,
+                    catalogPrice,
+                    quotePrice: prices ? prices.price : catalogPrice,
+                    quotePixPrice: prices
+                        ? prices.pixPrice
+                        : (Number.isFinite(catalogPixPrice) ? catalogPixPrice : catalogPrice)
+                };
             });
             const isQuote = currentMessageType === 'quote';
             const total = selecionados.reduce((sum, service) => {
                 return sum + (isQuote ? service.quotePrice : service.catalogPrice);
             }, 0);
+            const totalPix = selecionados.reduce((sum, service) => sum + service.quotePixPrice, 0);
 
             const danos = Array.from(document.querySelectorAll('.insp:checked')).map(c => c.value);
             document.getElementById('totalValue').innerText = fmtBRL.format(total);
@@ -450,7 +494,7 @@
                 const servicesText = selecionados.map(service =>
                     `✅ ${service.name} — ${fmtBRL.format(service.quotePrice)}`
                 ).join('\n\n') || 'Serviços a definir';
-                texto = `🚘 STAR STUDIO CAR\n\nOlá! ${nome}.\n\nSegue o orçamento:\n\n${servicesText}\n\nTotal: ${fmtBRL.format(total)}\n\n💳 Cartão: até 5x de ${fmtBRL.format(total / 5)}\n\n💠 No Pix: ${fmtBRL.format(total)}\n\n📲 Atendimento somente com horário agendado.\n\nSerá um prazer cuidar do seu veículo!\n\nLuis – STAR STUDIO CAR 🚗✨`;
+                texto = `🚘 STAR STUDIO CAR\n\nOlá! ${nome}.\n\nSegue o orçamento:\n\n${servicesText}\n\nTotal: ${fmtBRL.format(total)}\n\n💳 Cartão: até 5x de ${fmtBRL.format(total / 5)}\n\n💠 No Pix: ${fmtBRL.format(totalPix)}\n\n📲 Atendimento somente com horário agendado.\n\nSerá um prazer cuidar do seu veículo!\n\nLuis – STAR STUDIO CAR 🚗✨`;
             } else {
                 const servicesText = selecionados.map(service =>
                     `* ${service.name} (${fmtBRL.format(service.catalogPrice)})`
@@ -782,15 +826,6 @@ END:VCALENDAR`;
         }
 
         // --- Serviços dinâmicos e configurações (localStorage) ---
-        const DEFAULT_SERVICES = [
-            { id: 's1', name: 'Lavagem Comercial', price: 60, icon: '🧼' },
-            { id: 's2', name: 'Lavagem Detalhada', price: 185, icon: '✨' },
-            { id: 's3', name: 'Higienização de Banco', price: 185, icon: '🪑' },
-            { id: 's4', name: 'Higienização Completa', price: 285, icon: '🧽' },
-            { id: 's5', name: 'Polimento c/ Enceramento', price: 375, icon: '💎' },
-            { id: 's6', name: 'Higienização + Polimento', price: 595, icon: '🏆' }
-        ];
-
         async function getServices(useCache = true) {
             try {
                 // Tenta carregar do cache primeiro, se permitido
@@ -881,11 +916,12 @@ END:VCALENDAR`;
             if (!container) return;
             container.innerHTML = services.map(s => `
                 <label class="service-item">
-                    <input type="checkbox" class="svc" data-service-id="${s.id}" data-price="${s.price}" value="${s.name}" onchange="onServiceSelectionChange()">
+                    <input type="checkbox" class="svc" data-service-id="${s.id}" data-price="${s.price}" data-pix-price="${s.pix ?? s.price}" value="${s.name}" onchange="onServiceSelectionChange()">
                     <div class="svc-icon">${s.icon}</div>
                     <div class="svc-info">
                         <span class="svc-title">${s.name}</span>
-                        <span class="svc-price">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(s.price)}</span>
+                        <span class="svc-price">Valor: ${fmtBRL.format(s.price)}</span>
+                        <span class="svc-pix-price">Pix: ${fmtBRL.format(s.pix ?? s.price)}</span>
                     </div>
                 </label>
             `).join('');
@@ -900,11 +936,19 @@ END:VCALENDAR`;
                     <div style="margin-bottom:8px"><strong>${s.name}</strong></div>
                     <div class="cfg-row">
                         <div class="icon-box">${s.icon}</div>
-                        <div style="flex:1">
-                            <div class="price-box">
-                                <span class="currency">R$</span>
-                                <input data-id="${s.id}" class="cfg-price" value="${Number(s.price).toFixed(2).replace('.', ',')}" />
-                            </div>
+                        <div class="cfg-prices">
+                            <label class="cfg-price-field">Valor
+                                <div class="price-box">
+                                    <span class="currency">R$</span>
+                                    <input data-id="${s.id}" class="cfg-price" value="${Number(s.price).toFixed(2).replace('.', ',')}" />
+                                </div>
+                            </label>
+                            <label class="cfg-price-field">Valor Pix
+                                <div class="price-box">
+                                    <span class="currency">R$</span>
+                                    <input data-id="${s.id}" class="cfg-pix" value="${Number(s.pix ?? s.price).toFixed(2).replace('.', ',')}" />
+                                </div>
+                            </label>
                         </div>
                     </div>
                     <div style="margin-top:10px; display:flex; gap:8px">
@@ -921,13 +965,22 @@ END:VCALENDAR`;
             try {
                 const services = await getServices();
                 const priceEl = document.querySelector(`.cfg-price[data-id='${id}']`);
+                const pixEl = document.querySelector(`.cfg-pix[data-id='${id}']`);
                 const svc = services.find(s => s.id === id);
                 if (!svc) return;
 
-                // price may be formatted with comma
-                const raw = priceEl ? priceEl.value.replace(/\./g, '').replace(',', '.') : '';
-                const p = parseFloat(raw);
-                if (!isNaN(p)) svc.price = p;
+                const price = getPriceValue(priceEl);
+                if (!priceEl || price <= 0) {
+                    alert('Informe um valor válido para o serviço.');
+                    return;
+                }
+                const pixPrice = pixEl && pixEl.value.trim() ? getPriceValue(pixEl) : price;
+                if (pixPrice < 0) {
+                    alert('Informe um valor Pix válido.');
+                    return;
+                }
+                svc.price = price;
+                svc.pix = pixPrice;
 
                 await saveServices(services);
                 await renderServicesGrid();
@@ -941,13 +994,14 @@ END:VCALENDAR`;
         // Get numeric price value from input
         function getPriceValue(priceInput) {
             if (!priceInput) return 0;
-            // Remove non-digit characters except comma and dot
-            let value = priceInput.value.replace(/[^0-9,.]/g, '');
-            // Replace comma with dot for proper float conversion
-            value = value.replace(',', '.');
-            // Convert to number and fix to 2 decimal places
-            const price = parseFloat(value) || 0;
-            return parseFloat(price.toFixed(2));
+            let value = priceInput.value.replace(/[^\d,.-]/g, '');
+            if (value.includes(',')) {
+                value = value.replace(/\./g, '').replace(',', '.');
+            } else if (/^\d{1,3}(\.\d{3})+$/.test(value)) {
+                value = value.replace(/\./g, '');
+            }
+            const price = Number(value);
+            return Number.isFinite(price) ? Math.round((price + Number.EPSILON) * 100) / 100 : 0;
         }
 
         // Format price input for display
@@ -1040,6 +1094,7 @@ END:VCALENDAR`;
 
             const nameInput = document.getElementById('newServiceName');
             const priceInput = document.getElementById('newServicePrice');
+            const pixPriceInput = document.getElementById('newServicePixPrice');
             const durationInput = document.getElementById('serviceDuration');
             const saveButton = document.getElementById('saveButton');
             const spinner = saveButton?.querySelector('.loading-spinner');
@@ -1054,7 +1109,15 @@ END:VCALENDAR`;
 
             // Get numeric price value and duration in hours
             const price = priceInput ? getPriceValue(priceInput) : 0;
+            const pixPrice = pixPriceInput && pixPriceInput.value.trim()
+                ? getPriceValue(pixPriceInput)
+                : price;
             const duration = durationInput && durationInput.value ? parseInt(durationInput.value) : 0; // Já está em horas
+
+            if (pixPrice < 0) {
+                alert('Informe um valor Pix válido.');
+                return false;
+            }
 
             try {
                 // Show loading state
@@ -1081,6 +1144,7 @@ END:VCALENDAR`;
                     id: 's' + Date.now(),
                     name: nameInput.value.trim(),
                     price: price,
+                    pix: pixPrice,
                     duration: duration,
                     icon: '🔧' // Default icon
                 };
@@ -1117,21 +1181,6 @@ END:VCALENDAR`;
             const priceInput = document.getElementById('newServicePrice');
 
             if (form) {
-                // Price input formatting
-                if (priceInput) {
-                    priceInput.addEventListener('input', function () {
-                        // Allow only numbers and comma
-                        this.value = this.value.replace(/[^0-9,]/g, '');
-                    });
-
-                    // Format on blur
-                    priceInput.addEventListener('blur', function () {
-                        if (this.value) {
-                            formatPrice(this);
-                        }
-                    });
-                }
-
                 // Real-time validation
                 if (nameInput) {
                     nameInput.addEventListener('blur', () => validateField(nameInput));
@@ -1157,32 +1206,17 @@ END:VCALENDAR`;
         });
 
         function attachPriceFormatting() {
-            // Configura formatação para campos de preço na área de configuração
-            document.querySelectorAll('.cfg-price').forEach(el => {
-                el.addEventListener('input', (e) => {
-                    // Mantém apenas dígitos, vírgula e ponto
-                    e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
+            document.querySelectorAll('.cfg-price, .cfg-pix, #newServicePrice, #newServicePixPrice')
+                .forEach(input => {
+                    if (input.dataset.priceFormatBound) return;
+                    input.dataset.priceFormatBound = 'true';
+                    input.addEventListener('input', () => {
+                        input.value = input.value.replace(/[^\d,.-]/g, '');
+                    });
+                    input.addEventListener('blur', () => {
+                        if (input.value.trim()) formatPrice(input);
+                    });
                 });
-
-                el.addEventListener('blur', (e) => {
-                    // Usa a função formatPrice para formatar o valor ao sair do campo
-                    formatPrice(e.target);
-                });
-            });
-
-            // Configura formatação para o campo de novo preço
-            const newPrice = document.getElementById('newServicePrice');
-            if (newPrice) {
-                // Mantém apenas dígitos, vírgula e ponto durante a digitação
-                newPrice.addEventListener('input', (e) => {
-                    e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
-                });
-
-                // Formata o valor ao sair do campo
-                newPrice.addEventListener('blur', (e) => {
-                    formatPrice(e.target);
-                });
-            }
         }
 
         async function deleteService(id) {
