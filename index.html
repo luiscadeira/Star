@@ -133,7 +133,9 @@
                 </div>
                 <div style="display:flex; gap:10px; margin-top:10px;">
                     <button class="btn btn-copy" onclick="baixarICS()">📅 ICS</button>
+                    <button class="btn btn-copy" onclick="abrirGoogleCalendar()">🗓️ Google Agenda</button>
                     <button class="btn btn-copy" onclick="copiarIndividual()">📋 Copiar</button>
+                    <button class="btn" style="background:#25D366;color:white" onclick="enviarWhatsApp()">📲 WhatsApp</button>
                     <button class="btn" style="background:var(--accent); color:white" onclick="limparCampos()">🔄
                         Limpar</button>
                 </div>
@@ -147,6 +149,8 @@
                     style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;letter-spacing:1px;">
                     <span style="font-size:1.3em;">📋</span> ÚLTIMOS SERVIÇOS
                 </div>
+                <input type="search" id="historySearch" placeholder="Pesquisar cliente, veículo ou placa"
+                    oninput="carregarAbaHistorico()" style="margin-bottom:14px">
                 <div id="listaHistorico" class="history-list"></div>
                 <button class="btn btn-delete-all"
                     style="background:rgba(51,51,51,0.7);color:white;width:100%;margin-top:20px;border-radius:12px;"
@@ -167,6 +171,9 @@
                     <button class="btn btn-reload"
                         style="background:linear-gradient(90deg,#333,#444);color:white;border-radius:12px;font-weight:700;"
                         onclick="renderConfigServices()">&#x1F504; Recarregar</button>
+                    <button class="btn"
+                        style="background:linear-gradient(90deg,#7c2d12,#c2410c);color:white;border-radius:12px;font-weight:700;"
+                        onclick="restaurarServicosPadrao()">↩️ Restaurar padrão</button>
                 </div>
                 <div id="configServices" style="margin-top:18px"></div>
                 <form id="serviceForm" class="add-service-form">
@@ -482,6 +489,7 @@
 
             const danos = Array.from(document.querySelectorAll('.insp:checked')).map(c => c.value);
             document.getElementById('totalValue').innerText = fmtBRL.format(total);
+            document.querySelector('.total-label').innerText = isQuote ? 'Total do orçamento' : 'Total do agendamento';
 
             let texto;
             if (isQuote) {
@@ -556,6 +564,7 @@
                 servicos,
                 data: dataFormatada,
                 hora: horaServico,
+                status: 'agendado',
                 timestamp: new Date().getTime()
             });
             
@@ -600,6 +609,15 @@
         function carregarAbaHistorico() {
             const lista = document.getElementById('listaHistorico');
             let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
+            const searchEl = document.getElementById('historySearch');
+            const termo = searchEl ? searchEl.value.trim().toLowerCase().replace(/\s/g, '') : '';
+            if (termo) {
+                historico = historico.filter(item =>
+                    [item.nome, item.placa, item.veiculo].some(valor =>
+                        String(valor || '').toLowerCase().replace(/\s/g, '').includes(termo)
+                    )
+                );
+            }
             
             if (historico.length === 0) {
                 lista.innerHTML = '<p style="text-align:center; color:gray; padding: 20px;">Sem histórico de serviços.</p>';
@@ -636,7 +654,7 @@
                         <div class="history-item">
                             <div class="history-header">
                                 <span class="history-plate">🚗 ${item.placa}</span>
-                                <span class="history-badge">CLIENTE</span>
+                                <span class="history-badge">${item.status === 'concluido' ? 'CONCLUÍDO' : 'AGENDADO'}</span>
                                 <span class="history-date">${item.hora || ''}</span>
                             </div>
                             <div class="history-client">${item.nome}</div>
@@ -644,11 +662,12 @@
                             <div class="history-value">${item.total}</div>
                             ${item.servicos ? `
                                 <div class="history-services">
-                                    ${item.servicos.map(s => `<span class="history-service-badge">${s.icon} ${s.name}</span>`).join('')}
+                                    ${item.servicos.map(s => `<span class="history-service-badge">${s.icon ? s.icon + ' ' : ''}${s.name || s.nome}</span>`).join('')}
                                 </div>
                             ` : ''}
                             <div style="margin-top:10px; display:flex; gap:8px">
                                 <button class="btn-save" onclick="enviarProntoWhatsApp('${item.nome}', '${item.placa}', ${indexOriginal})">📱 Pronto</button>
+                                ${item.status !== 'concluido' ? `<button class="btn-save" onclick="marcarConcluido(${indexOriginal})">✅ Concluir</button>` : ''}
                                 <button class="trash-btn" onclick="deletarDoHistorico(${indexOriginal})">🗑️</button>
                             </div>
                         </div>
@@ -674,14 +693,13 @@
             }
         }
 
-        function deletarDoHistorico(idx) {
-            if (confirm("Excluir este item do histórico?")) {
-                let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
-                historico.splice(idx, 1);
-                localStorage.setItem('star_history', JSON.stringify(historico));
-                carregarAbaHistorico();
-                showToast("Item removido");
-            }
+        function marcarConcluido(idx) {
+            let historico = JSON.parse(localStorage.getItem('star_history') || '[]');
+            if (!historico[idx]) return;
+            historico[idx].status = 'concluido';
+            localStorage.setItem('star_history', JSON.stringify(historico));
+            carregarAbaHistorico();
+            showToast("Agendamento concluído");
         }
 
         function enviarProntoWhatsApp(nome, placa, idx) {
@@ -818,6 +836,8 @@
             const ics = `BEGIN:VCALENDAR
 PRODID:-//STAR STUDIO CAR//Agenda//PT-BR
 VERSION:2.0
+CALSCale:GREGORIAN
+METHOD:PUBLISH
 BEGIN:VEVENT
 UID:${Date.now()}@starstudiocar
 DTSTAMP:${fmt(new Date())}
@@ -825,7 +845,7 @@ DTSTART:${fmt(start)}
 DTEND:${fmt(end)}
 SUMMARY:STAR STUDIO CAR - ${nome}
 LOCATION:${MAP_LINK}
-DESCRIPTION:Veículo: ${carro}\nPlaca: ${placa}
+DESCRIPTION:Veículo: ${carro}\\nPlaca: ${placa}
 END:VEVENT
 END:VCALENDAR`;
 
@@ -835,6 +855,29 @@ END:VCALENDAR`;
             a.download = `star-${dataRaw}-${hora}.ics`;
             a.click();
             URL.revokeObjectURL(a.href);
+        }
+
+        function abrirGoogleCalendar() {
+            const nome = document.getElementById('clientName').value || "Cliente";
+            const carro = document.getElementById('carInfo').value || "Veículo";
+            const placa = document.getElementById('plateInfo').value || "";
+            const dataRaw = document.getElementById('serviceDate').value;
+            const hora = document.getElementById('serviceTime').value || "09:00";
+            if (!dataRaw) { showToast("Defina data"); return; }
+
+            const start = new Date(`${dataRaw}T${hora}:00`);
+            const end = new Date(start.getTime() + 60 * 60 * 1000);
+            const formatGoogle = date => date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const servicos = Array.from(document.querySelectorAll('.svc:checked'))
+                .map(service => service.value).join(', ');
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: `STAR STUDIO CAR - ${nome}`,
+                dates: `${formatGoogle(start)}/${formatGoogle(end)}`,
+                details: `Veículo: ${carro}\nPlaca: ${placa}\nServiços: ${servicos || 'A definir'}`,
+                location: MAP_LINK
+            });
+            window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank');
         }
 
         // --- Serviços dinâmicos e configurações (localStorage) ---
@@ -932,9 +975,15 @@ END:VCALENDAR`;
             const services = await getServices();
             const container = document.getElementById('servicesGrid');
             if (!container) return;
-            container.innerHTML = services.map(s => `
+            const favorites = JSON.parse(localStorage.getItem('star_service_favorites') || '[]');
+            const ordered = [...services].sort((a, b) =>
+                Number(favorites.includes(b.id)) - Number(favorites.includes(a.id))
+            );
+            container.innerHTML = ordered.map(s => `
                 <label class="service-item">
                     <input type="checkbox" class="svc" data-service-id="${s.id}" data-price="${s.price}" data-pix-price="${s.pix ?? s.price}" value="${s.name}" onchange="onServiceSelectionChange()">
+                    <span class="favorite-service" title="Adicionar aos favoritos"
+                        onclick="event.preventDefault(); event.stopPropagation(); toggleFavoriteService('${s.id}')">${favorites.includes(s.id) ? '⭐' : '☆'}</span>
                     <div class="svc-icon">${s.icon}</div>
                     <div class="svc-info">
                         <span class="svc-title">${s.name}</span>
@@ -1265,6 +1314,26 @@ END:VCALENDAR`;
                 nameEl.select();
             }
             showToast('Modo de edição ativado');
+        }
+
+        function toggleFavoriteService(id) {
+            let favorites = JSON.parse(localStorage.getItem('star_service_favorites') || '[]');
+            favorites = favorites.includes(id)
+                ? favorites.filter(favoriteId => favoriteId !== id)
+                : [...favorites, id];
+            localStorage.setItem('star_service_favorites', JSON.stringify(favorites));
+            renderServicesGrid();
+            showToast(favorites.includes(id) ? 'Serviço marcado como favorito' : 'Favorito removido');
+        }
+
+        async function restaurarServicosPadrao() {
+            if (!confirm('Restaurar o catálogo completo dos serviços padrão?')) return;
+            const defaults = DEFAULT_SERVICES.map(service => ({ ...service }));
+            await saveServices(defaults);
+            localStorage.removeItem('star_service_favorites');
+            await renderServicesGrid();
+            await renderConfigServices();
+            showToast('Serviços padrão restaurados');
         }
 
         async function deleteService(id) {

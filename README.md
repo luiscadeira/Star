@@ -17,6 +17,10 @@ Aplicação web para gerenciar a agenda, orçamentos, serviços e histórico da 
 - Cadastro separado de veículo e placa.
 - Busca do cliente pelo histórico usando a placa.
 - Seleção dos serviços disponíveis.
+- Serviços favoritos aparecem primeiro.
+- Resumo separado para orçamento e agendamento.
+- Envio direto da mensagem pelo WhatsApp.
+- Exportacao para arquivo ICS e Google Agenda.
 - Valores diferentes para pagamento normal e Pix.
 - Valores de orçamento editáveis individualmente.
 - Geracao de mensagens formatadas para WhatsApp.
@@ -41,7 +45,8 @@ As mensagens incluem:
 ### Historico
 
 - Registro automático dos agendamentos.
-- Busca de clientes por placa.
+- Pesquisa por cliente, veículo ou placa.
+- Marcação de agendamentos como concluídos.
 - Informacoes de cliente, veículo, placa, data, hora e valor.
 - Envio de mensagem de veículo pronto.
 - Exclusao de itens individuais ou limpeza completa.
@@ -51,6 +56,7 @@ As mensagens incluem:
 - Adicao de novos serviços.
 - Edicao do nome, ícone, valor normal e valor Pix.
 - Exclusao de serviços.
+- Restauracao do catálogo padrão.
 - Salvamento no navegador e sincronizacao com o servidor.
 
 ## Catalogo atual

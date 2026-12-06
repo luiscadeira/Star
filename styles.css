@@ -675,6 +675,16 @@ textarea:focus {
     border-color: rgba(255, 255, 255, 0.12);
 }
 
+.favorite-service {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    font-size: 1.15rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
 .quote-price-list {
     margin-top: 18px;
 }
